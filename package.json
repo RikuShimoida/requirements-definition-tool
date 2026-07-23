@@ -1,0 +1,29 @@
+{
+  "name": "requirements-definition-tool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "質問に答えるだけで要件定義ドキュメント一式を生成するツール",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @rdt/core && npm run build -w @rdt/cli",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "rdt": "node packages/cli/dist/index.js"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.5",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}

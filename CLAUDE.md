@@ -1,0 +1,159 @@
+# CLAUDE.md — requirements-definition-tool
+
+Claude Code がこのリポジトリで作業するときに読むドキュメント。
+
+---
+
+## 1. プロジェクトの目的
+
+質問テンプレートに順番に回答すると、その回答をもとに**要件定義ドキュメント一式**（README.md / CLAUDE.md / `docs/` 配下9ファイル）と、
+GitHub にそのまま置けるリポジトリ初期ファイルを生成するツール。
+
+**現在のフェーズ: P2（対話と保存）完了。次は P3（条件分岐と繰り返し）。**
+
+> P2 で `rdt new` / `rdt continue` / `rdt status` が動く。質問は線形フロー（プロファイルで絞り込み）。
+> 条件分岐（`when`）と繰り返し（`repeat`）はまだ効かない。planner が repeat を出題対象から除外している。
+> P3 で `flow/planner.ts` を条件評価つきに差し替え、`repeat` のプロンプトを追加する。
+>
+> **CLI の対話は自動テストしていない**（計画 TS5）。core のロジックは単体テストで厚く覆う。
+> 対話の動作確認は手動チェックリスト（docs/mvp-plan.md §5.4）で行う。
+
+作業を始める前に必ず読むこと:
+
+| ドキュメント | 内容 |
+|---|---|
+| [docs/initial-requirements.md](docs/initial-requirements.md) | 要件・機能要件（F-01〜F-19）・非機能要件・**決定事項と未決事項** |
+| [docs/architecture-options.md](docs/architecture-options.md) | 採用アーキテクチャ・技術選定の理由・データ構造案・**却下した選択肢** |
+| [docs/mvp-plan.md](docs/mvp-plan.md) | 実装フェーズ P0〜P10・**各フェーズの完了条件**・テスト方針 |
+
+---
+
+## 2. ディレクトリ構成
+
+```
+.
+├── packages/
+│   ├── core/          @rdt/core — UI 非依存のコアロジック
+│   │   └── src/
+│   │       ├── index.ts        ★ 公開 API はここだけ
+│   │       └── *.test.ts       テストはソースと同居
+│   └── cli/           @rdt/cli — CLI（core の利用者。bin: rdt）
+│       └── src/index.ts
+├── templates/         質問テンプレート・検証ルール・出力テンプレート（P1 以降）
+├── docs/              設計ドキュメント
+├── tsconfig.base.json 共通コンパイラ設定
+├── tsconfig.check.json 型チェック専用（テスト含む・@rdt/core をソースへ解決）
+└── vitest.config.ts
+```
+
+将来 `packages/github`（P8）、`packages/web`（P10）を追加する。
+
+---
+
+## 3. 使用技術
+
+| 領域 | 採用 |
+|---|---|
+| 言語 | TypeScript 7 / Node.js 22（`>=20`）/ **ESM** |
+| モノレポ | npm workspaces |
+| CLI | commander、@inquirer/prompts（P2 で導入予定） |
+| テンプレート定義 | YAML（P1 で導入予定） |
+| スキーマ検証 | zod（P1 で導入予定） |
+| ドキュメント生成 | Eta（P6 で導入予定） |
+| テスト | Vitest |
+| Lint / Format | Biome |
+| GitHub 連携 | `gh` CLI へ委譲（P8） |
+
+> TypeScript 7 では `baseUrl` が使えない。`paths` は `./` 始まりの相対パスで書くこと。
+
+---
+
+## 4. 実行コマンド
+
+| コマンド | 内容 |
+|---|---|
+| `npm install` | 依存インストール（`dist` が無い状態では `rdt` の bin が張られないため、初回ビルド後に再実行する） |
+| `npm run typecheck` | 型チェック（テスト含む全ソース） |
+| `npm run lint` | Biome チェック |
+| `npm run lint:fix` | Biome 自動修正 |
+| `npm test` | Vitest 実行 |
+| `npm run build` | core → cli の順にビルド |
+| `npx rdt --version` | CLI の動作確認 |
+
+**変更後は最低限 `npm run typecheck && npm run lint && npm test` を通すこと。**
+
+---
+
+## 5. コーディング規約
+
+- **Biome に従う**（スペース2、ダブルクォート、行幅100）。整形は `npm run lint:fix` に任せ、手で整えない。
+- ESM のため、相対 import には**必ず `.js` 拡張子**を付ける（`./version.js`）。ソースは `.ts` でも import は `.js`。
+- 公開 API は `packages/core/src/index.ts` からのみ export する。
+- コメントは日本語。**「何をしているか」ではなく「なぜそうしたか」**を書く。
+- 型は `strict` 前提。`any` を使わない。`noUncheckedIndexedAccess` が有効なので配列アクセスは `undefined` を考慮する。
+
+---
+
+## 6. アーキテクチャの制約（最重要）
+
+### 依存の向きは一方向
+
+```
+cli → core        （core → cli は禁止）
+cli → github      （core → github も禁止）
+```
+
+### core に持ち込んではいけないもの
+
+| 禁止 | 理由 |
+|---|---|
+| 対話ライブラリ（`@inquirer/prompts` 等） | 将来 Web UI から core を再利用できなくなる |
+| ファイル I/O（`node:fs`）・`node:child_process`・`node:readline` | 同上。生成器は**文字列を返すだけ**にし、書き込みは cli が行う |
+| `console.log` などの直接出力 | 結果は戻り値で返す |
+| 例外による制御フロー | 検証エラーは型付きの結果で返す |
+
+**これらは [packages/core/src/boundary.test.ts](packages/core/src/boundary.test.ts) で機械的に検査している。**
+テストが落ちたら、回避せず設計を見直すこと。
+
+### 抽象化してよい境界は3つだけ
+
+1. `core` ↔ UI（CLI / Web）
+2. `core`（生成） ↔ `github`（連携）
+3. `core` ↔ AI 補完（`Enricher`。既定は無効実装）
+
+**これ以外の抽象化（DB アダプタ、ロガー抽象、プラグイン機構）を作らない。** 必要になってから足す。
+
+---
+
+## 7. セキュリティ上の禁止事項
+
+| # | 禁止 |
+|---|---|
+| 1 | API キー・GitHub トークンをコードや設定ファイルに書かない。**ツール自身が保持しない** |
+| 2 | 質問テンプレートの条件式評価に `eval` / `Function` を使わない。**宣言的な構造のみ** |
+| 3 | 生成する `.gitignore` から `.env` 系を外さない |
+| 4 | GitHub への操作（P8）は、**実行内容を提示して承認を得てから**行う |
+| 5 | 既存ファイルの上書き・削除は、差分を提示して確認を取ってから行う |
+
+---
+
+## 8. テスト方針
+
+- **`core` を厚く、`cli` を薄く。** ロジックは core に集中させる。
+- テストは `packages/*/src/**/*.test.ts` に**ソースと同居**させる。ビルド対象からは除外される。
+- 生成物（Markdown / Mermaid）は**スナップショットテスト**で固定する。
+- 検証ルールは「**発火する入力**」と「**発火しない入力**」の両方をテストする。
+- **カバレッジ率を目標にしない。**重要な経路を確実に押さえる。
+
+---
+
+## 9. Claude Code が作業するときの注意事項
+
+1. **フェーズを飛ばさない。** 現在のフェーズは §1 に書いてある。先のフェーズの機能を先回りして作らない。
+2. **完了条件で判定する。** [docs/mvp-plan.md §4](docs/mvp-plan.md#4-各フェーズの完了条件) に各フェーズの完了条件がある。「実装した」ではなく「これができる」で確認する。
+3. **未決事項を勝手に確定しない。** [docs/initial-requirements.md §7.2](docs/initial-requirements.md#72-未決事項) に未決の一覧がある。判断が必要なら聞く。仮定を置くなら「仮定」と明記する。
+4. **質問文・ドキュメント本文をソースコードに埋め込まない。** すべて `templates/` 配下のデータとして持つ。これは本ツールの中心的な設計要件。
+5. **`docs/` 配下の設計ドキュメントは、決定が変わったら更新する。** 実装とドキュメントを乖離させない。
+6. **既存ファイルは必ず読んでから変更する。**
+7. **エラー・未完了・スキップした項目を隠さず報告する。**
+8. 実行したコマンドと結果を報告する。

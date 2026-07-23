@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+import { CORE_VERSION } from "@rdt/core";
+import { Command } from "commander";
+import { runContinue } from "./commands/continue.js";
+import { runNew } from "./commands/new.js";
+import { runStatus } from "./commands/status.js";
+import { failure } from "./ui/report.js";
+import { CLI_VERSION } from "./version.js";
+
+const program = new Command();
+
+program
+  .name("rdt")
+  .description("質問に答えるだけで要件定義ドキュメント一式を生成するツール")
+  .version(`${CLI_VERSION} (core ${CORE_VERSION})`, "-v, --version", "バージョンを表示します");
+
+program
+  .command("new")
+  .argument("[name]", "プロジェクト名", "")
+  .description("プロジェクトを作成して質問セッションを開始します")
+  .option("-d, --dir <path>", "出力先ディレクトリ（既定: プロジェクト名の slug）")
+  .option("-p, --profile <profile>", "質問プロファイル（quick / standard / full）")
+  .option("-y, --yes", "確認プロンプトを省略します")
+  .action(async (name: string, options) => {
+    process.exitCode = await runNew(name, options);
+  });
+
+program
+  .command("continue")
+  .description("中断した質問セッションを再開します")
+  .option("-d, --dir <path>", "プロジェクトのディレクトリ（既定: カレント）")
+  .action(async (options) => {
+    process.exitCode = await runContinue(options);
+  });
+
+program
+  .command("status")
+  .description("進捗と未決事項を表示します")
+  .option("-d, --dir <path>", "プロジェクトのディレクトリ（既定: カレント）")
+  .action((options) => {
+    process.exitCode = runStatus(options);
+  });
+
+async function main(): Promise<void> {
+  try {
+    await program.parseAsync();
+  } catch (error) {
+    // @inquirer の中断（Ctrl+C）は静かに終了する。
+    if (error instanceof Error && error.name === "ExitPromptError") {
+      process.exitCode = 0;
+      return;
+    }
+    failure(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+}
+
+void main();

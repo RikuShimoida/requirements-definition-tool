@@ -1,0 +1,88 @@
+/**
+ * プロジェクトデータのスキーマ。
+ *
+ * これは回答の「正」であり、.rdtool/project.json に保存される。
+ * 再開・再質問・ドキュメント生成はすべてこの構造を起点にする。
+ * 参照: docs/architecture-options.md §9
+ */
+import { z } from "zod";
+import { ProfileSchema } from "./question.js";
+
+/**
+ * プロジェクトデータの構造バージョン。
+ *
+ * 構造を破壊的に変えたら必ず上げる。古い project.json を読んだときに
+ * 「このツールでは開けない」と正しく伝えるための番号（NF-M5）。
+ */
+export const PROJECT_SCHEMA_VERSION = 1;
+
+/** 回答の状態。skipped は「わからない」で保留したもの（未決事項になる）。 */
+export const AnswerStatusSchema = z.enum(["answered", "skipped"]);
+export type AnswerStatus = z.infer<typeof AnswerStatusSchema>;
+
+/**
+ * 回答 1 件の値。
+ *
+ * P2 の範囲はスカラーと文字列配列まで。repeat（オブジェクト配列）は P3 で追加する。
+ * skipped の回答は value を持たない。
+ */
+export const AnswerValueSchema = z.union([
+  z.string(),
+  z.number(),
+  z.boolean(),
+  z.array(z.string()),
+]);
+export type AnswerValue = z.infer<typeof AnswerValueSchema>;
+
+export const AnswerRecordSchema = z
+  .object({
+    status: AnswerStatusSchema,
+    /** status が answered のときのみ存在する。 */
+    value: AnswerValueSchema.optional(),
+    answeredAt: z.iso.datetime(),
+  })
+  .strict()
+  .refine(
+    (record) => (record.status === "answered" ? record.value !== undefined : true),
+    "answered の回答には value が必要です",
+  );
+export type AnswerRecord = z.infer<typeof AnswerRecordSchema>;
+
+/** 「わからない」で保留された項目。生成物の「未決事項」に載る。 */
+export const OpenIssueSchema = z
+  .object({
+    questionId: z.string().min(1),
+    category: z.string().min(1),
+    question: z.string().min(1),
+    reason: z.string().min(1),
+  })
+  .strict();
+export type OpenIssue = z.infer<typeof OpenIssueSchema>;
+
+export const PROJECT_STATUSES = ["draft", "answered", "generated"] as const;
+export const ProjectStatusSchema = z.enum(PROJECT_STATUSES);
+export type ProjectStatus = z.infer<typeof ProjectStatusSchema>;
+
+export const ProjectMetaSchema = z
+  .object({
+    name: z.string().min(1),
+    /** ディレクトリ名・リポジトリ名の素になる識別子。 */
+    slug: z.string().min(1),
+    profile: ProfileSchema,
+    status: ProjectStatusSchema,
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+  })
+  .strict();
+export type ProjectMeta = z.infer<typeof ProjectMetaSchema>;
+
+export const ProjectDataSchema = z
+  .object({
+    schemaVersion: z.int().positive(),
+    meta: ProjectMetaSchema,
+    /** 質問 ID → 回答。 */
+    answers: z.record(z.string(), AnswerRecordSchema),
+    openIssues: z.array(OpenIssueSchema),
+  })
+  .strict();
+export type ProjectData = z.infer<typeof ProjectDataSchema>;
