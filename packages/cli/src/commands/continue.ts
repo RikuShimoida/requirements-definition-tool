@@ -5,8 +5,8 @@ import { resolve } from "node:path";
 import { allQuestionIds, computeProgress, diffTemplates } from "@rdt/core";
 import { loadTemplatesFrom, resolveTemplatesDir } from "../io/templates.js";
 import { loadProject } from "../io/workspace.js";
-import { dim, failure, info, success, warn } from "../ui/report.js";
-import { reportSessionEnd, runQuestionLoop } from "../ui/session.js";
+import { failure, info, success, warn } from "../ui/report.js";
+import { finalizeSession, reportSessionEnd, runQuestionLoop } from "../ui/session.js";
 
 export interface ContinueOptions {
   readonly dir?: string;
@@ -48,7 +48,8 @@ export async function runContinue(options: ContinueOptions): Promise<number> {
 
   if (progress.complete) {
     success("すべての質問に回答済みです。");
-    dim("回答を修正するには（P7 で追加予定の）rdt edit を使います。");
+    // 回答は済んでいても、推奨の採否やチェックが未実施のことがあるのでここで行う。
+    await finalizeSession(catalog.value, project, outputDir);
     return 0;
   }
 
@@ -59,5 +60,9 @@ export async function runContinue(options: ContinueOptions): Promise<number> {
 
   const result = await runQuestionLoop(catalog.value, project, outputDir);
   reportSessionEnd(result, catalog.value);
+
+  if (result.aborted) return 0;
+
+  await finalizeSession(catalog.value, result.project, outputDir);
   return 0;
 }

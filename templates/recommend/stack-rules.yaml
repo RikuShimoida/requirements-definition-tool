@@ -1,0 +1,127 @@
+# 技術推奨の決定表
+#
+# 「おすすめしてほしい」が選ばれた質問に対し、上から順に条件を評価して
+# 最初に一致したルールの推奨を採用する。
+# 一致するルールが無ければ「提示できません」と正直に返す（推測で埋めない）。
+#
+# 推奨には必ず reason を書くこと。生成ドキュメントに「なぜ選んだか」として残る。
+# スキーマ: packages/core/src/schema/recommend.ts
+version: 1
+
+rules:
+  # --- CLI ツール -----------------------------------------------------------
+  - id: cli-tool
+    when:
+      question: medium.types
+      includes: cli
+    recommend:
+      how.language:
+        value: TypeScript (Node.js)
+        reason: npx で配布でき、利用者に導入の手間をかけない。将来 Web UI を足すときもコードを共有できる。
+        alternatives: [Go（単一バイナリで配布したい場合）, Python（データ処理が中心の場合）]
+      how.backend:
+        value: バックエンドなし（ローカル実行）
+        reason: CLI はローカルで完結するため、サーバを持たない方が運用負荷が小さい。
+      how.deployTarget:
+        value: npm
+        reason: CLI ツールの標準的な配布経路で、利用者は npx で実行できる。
+      how.cicd:
+        value: GitHub Actions
+        reason: リポジトリと同じ場所で完結し、追加のサービス契約が要らない。
+      how.testing:
+        value: 単体テスト中心
+        reason: CLI の対話部分は自動テストの費用対効果が低い。ロジックを単体テストで固める方が確実。
+
+  # --- Web / 個人利用・低予算 ------------------------------------------------
+  - id: web-solo-lowbudget
+    when:
+      allOf:
+        - { question: medium.types, includes: web }
+        - { question: users.usageMode, equals: single }
+        # how.budget は単一選択（スカラー）なので includesAny ではなく equals を使う
+        - anyOf:
+            - { question: how.budget, equals: none }
+            - { question: how.budget, equals: low }
+    recommend:
+      how.language:
+        value: TypeScript
+        reason: フロントとバックを1つの言語で書けて、学習と切り替えのコストが小さい。
+      how.frontend:
+        value: Next.js (React)
+        reason: 画面と API を1つの仕組みで作れるため、個人開発で管理する対象が減る。
+      how.backend:
+        value: Next.js の API Routes
+        reason: フロントと同居させられ、別サーバを立てる必要がない。
+      how.database:
+        value: SQLite
+        reason: 単独利用かつ低予算なら、運用不要のファイルDBで十分。
+        alternatives: [PostgreSQL（将来の複数人利用に備えるなら）]
+      how.infra:
+        value: サーバーレス
+        reason: アクセスが少ないうちは無料枠に収まり、サーバの管理が不要。
+      how.deployTarget:
+        value: Vercel
+        reason: 無料枠があり、Next.js はほぼ設定なしでデプロイできる。
+
+  # --- Web / 複数人利用 ------------------------------------------------------
+  - id: web-multi-user
+    when:
+      allOf:
+        - { question: medium.types, includes: web }
+        - { question: users.usageMode, equals: multi }
+    recommend:
+      how.language:
+        value: TypeScript
+        reason: フロントとバックで型を共有でき、複数人開発での認識ずれを減らせる。
+      how.frontend:
+        value: Next.js (React)
+        reason: 情報が多く採用しやすい。人が増えたときに引き継ぎやすい。
+      how.backend:
+        value: Next.js の API Routes
+        reason: まずは1つのアプリとして始め、必要になってから分離する方が早い。
+      how.database:
+        value: PostgreSQL
+        reason: 複数人が同時に読み書きするため、トランザクションの扱いが確実なリレーショナルDBが向く。
+        alternatives: [MySQL（既存の運用経験がある場合）]
+      how.auth:
+        value: 認証サービス（Auth0 / Clerk など）
+        reason: 認証は自作すると事故が起きやすい領域。既製サービスに任せる方が安全で早い。
+        alternatives: [外部ログイン（Google / GitHub）]
+      how.infra:
+        value: サーバーレス
+        reason: 利用が伸びたときに手を入れずに追随できる。
+      how.deployTarget:
+        value: Vercel
+        reason: 設定が少なく、プレビュー環境が自動で作られるためレビューしやすい。
+
+  # --- API 単体 -------------------------------------------------------------
+  - id: api-only
+    when:
+      allOf:
+        - { question: medium.types, includes: api }
+        - { not: { question: medium.types, includes: web } }
+    recommend:
+      how.language:
+        value: TypeScript (Node.js)
+        reason: API サーバの実装例が多く、型でリクエスト・レスポンスを固められる。
+        alternatives: [Go（性能とメモリ効率を重視する場合）]
+      how.backend:
+        value: Node.js
+        reason: エコシステムが厚く、必要なライブラリが揃っている。
+      how.deployTarget:
+        value: Google Cloud
+        reason: コンテナをそのまま動かせて、使った分だけの課金にしやすい。
+
+  # --- モバイル -------------------------------------------------------------
+  - id: mobile-app
+    when:
+      question: medium.types
+      includes: mobile
+    recommend:
+      how.language:
+        value: TypeScript (React Native)
+        reason: iOS と Android を1つのコードで作れるため、個人・少人数でも維持しやすい。
+        alternatives: [Swift / Kotlin（各OSの機能を深く使う場合）]
+      how.frontend:
+        value: React Native
+        reason: Web の React と考え方が共通で、知識を流用できる。

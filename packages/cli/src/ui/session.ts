@@ -4,21 +4,27 @@
  * core の nextQuestion / recordAnswer / skipAnswer を呼び、1 問ごとに保存する。
  * 進行ロジック自体は core が持ち、ここは「聞いて・記録して・保存する」だけ（W5）。
  */
+import { confirm } from "@inquirer/prompts";
 import {
   allQuestionIds,
   buildCategoryIndex,
   computeProgress,
+  hasBlockingFindings,
   nextQuestion,
   type ProjectData,
   type QuestionCatalog,
   recordAnswer,
+  runChecks,
   skipAnswer,
   withKnownQuestionIds,
 } from "@rdt/core";
 import pc from "picocolors";
+import { loadChecks, loadRecommendations } from "../io/templates.js";
 import { saveProject } from "../io/workspace.js";
+import { reportFindings } from "./findings.js";
 import { askQuestion } from "./prompt.js";
-import { dim, heading, info, success } from "./report.js";
+import { applyRecommendations } from "./recommend.js";
+import { dim, heading, info, success, warn } from "./report.js";
 
 /** @inquirer は Ctrl+C 等で ExitPromptError を投げる。それを判定する。 */
 function isAbort(error: unknown): boolean {
@@ -116,5 +122,56 @@ export function reportSessionEnd(result: SessionResult, catalog: QuestionCatalog
   if (progress.skipped > 0) {
     dim("保留した項目は、生成される要件定義書の「未決事項」に記載されます。");
   }
-  dim(`次のステップ: ${pc.bold("rdt status")} で内容を確認できます。`);
+}
+
+/**
+ * 回答完了後の仕上げ: 技術の提案 → 不足・矛盾のチェック。
+ *
+ * エラーが残る場合は、そのまま進めてよいかを明示的に確認する（F-08 / 5-3）。
+ * 戻り値は「このまま進めてよいか」。
+ */
+export async function finalizeSession(
+  catalog: QuestionCatalog,
+  project: ProjectData,
+  outputDir: string,
+): Promise<{ project: ProjectData; proceed: boolean }> {
+  let current = project;
+
+  // 1. 「おすすめしてほしい」への回答
+  const recommendRules = loadRecommendations();
+  if (recommendRules.ok) {
+    current = await applyRecommendations(recommendRules.value, catalog, current, outputDir);
+  } else {
+    warn("推奨ルールを読み込めませんでした。技術の提案はスキップします。");
+  }
+
+  // 2. 不足・矛盾のチェック
+  const checkRules = loadChecks();
+  if (!checkRules.ok) {
+    warn("検証ルールを読み込めませんでした。チェックはスキップします。");
+    return { project: current, proceed: true };
+  }
+
+  const findings = runChecks(checkRules.value, current);
+  reportFindings(findings);
+
+  if (!hasBlockingFindings(findings)) {
+    info("");
+    dim(`次のステップ: ${pc.bold("rdt status")} で内容を確認できます。`);
+    return { project: current, proceed: true };
+  }
+
+  // エラーがある場合は、明示的に確認する
+  info("");
+  const proceed = await confirm({
+    message: "エラーが残っていますが、このまま進めますか？",
+    default: false,
+  }).catch(() => false);
+
+  if (!proceed) {
+    dim(
+      `${pc.bold("rdt edit")}（P7 で追加予定）や ${pc.bold("rdt continue")} で回答を見直せます。`,
+    );
+  }
+  return { project: current, proceed };
 }

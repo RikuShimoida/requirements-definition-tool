@@ -61,7 +61,7 @@ export type ConditionOperator = (typeof CONDITION_OPERATORS)[number];
 
 const ScalarSchema = z.union([z.string(), z.number(), z.boolean()]);
 
-const LeafConditionSchema = z
+export const LeafConditionSchema = z
   .object({
     question: z.string().min(1),
     equals: ScalarSchema.optional(),
@@ -143,6 +143,16 @@ export type ValidateRules = z.infer<typeof ValidateRulesSchema>;
 
 /** repeat の子質問で「同じ繰り返し内の他の項目」を選択肢にするための予約語。 */
 export const SIBLINGS_REF = "@siblings";
+
+/**
+ * 回答として保存される特別な値。
+ *
+ * 通常の選択肢の値と衝突しないよう二重アンダースコアで囲む。
+ * UNDECIDED_ANSWER は「あとで決める」、RECOMMEND_ANSWER は「推奨を出してほしい」。
+ * 推奨エンジン（recommend/engine.ts）は RECOMMEND_ANSWER を目印に候補を探す。
+ */
+export const UNDECIDED_ANSWER = "__undecided__";
+export const RECOMMEND_ANSWER = "__recommend__";
 
 const QuestionBaseSchema = z.object({
   id: z.string().min(1),

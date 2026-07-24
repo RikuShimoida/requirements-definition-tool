@@ -7,7 +7,7 @@ import { createProject, PROFILES, type Profile, toSlug } from "@rdt/core";
 import { loadTemplatesFrom, resolveTemplatesDir } from "../io/templates.js";
 import { hasProject, isNonEmptyDir, saveProject } from "../io/workspace.js";
 import { dim, failure, heading, info, success } from "../ui/report.js";
-import { reportSessionEnd, runQuestionLoop } from "../ui/session.js";
+import { finalizeSession, reportSessionEnd, runQuestionLoop } from "../ui/session.js";
 
 export interface NewOptions {
   readonly dir?: string;
@@ -94,5 +94,10 @@ export async function runNew(name: string, options: NewOptions): Promise<number>
   // 7. 質問セッション
   const result = await runQuestionLoop(catalog.value, project, outputDir);
   reportSessionEnd(result, catalog.value);
+
+  // 中断した場合は仕上げ（推奨・チェック）を行わない。再開時にまとめて行う。
+  if (result.aborted) return 0;
+
+  await finalizeSession(catalog.value, result.project, outputDir);
   return 0;
 }

@@ -41,7 +41,19 @@ export {
   type LoadErrorKind,
   serializeProject,
 } from "./project/store.js";
+export {
+  questionsAwaitingRecommendation,
+  type Recommendation,
+  type RecommendationResult,
+  recommendFor,
+} from "./recommend/engine.js";
 export { type Err, err, type Ok, ok, type Result } from "./result.js";
+export {
+  type CheckCondition,
+  type CheckRule,
+  SEVERITIES,
+  type Severity,
+} from "./schema/check.js";
 export {
   type AnswerRecord,
   type AnswerStatus,
@@ -68,13 +80,26 @@ export {
   QUESTION_TYPES,
   type Question,
   type QuestionType,
+  RECOMMEND_ANSWER,
   SIBLINGS_REF,
+  UNDECIDED_ANSWER,
   type ValidateRules,
 } from "./schema/question.js";
+export type {
+  RecommendationEntry,
+  RecommendRule,
+} from "./schema/recommend.js";
 export {
   loadQuestionTemplates,
   type QuestionCatalog,
   type TemplateFile,
   type TemplateIssue,
 } from "./template/loader.js";
+export { loadCheckRules, loadRecommendRules } from "./template/rule-loader.js";
+export {
+  evaluateCheckCondition,
+  type Finding,
+  hasBlockingFindings,
+  runChecks,
+} from "./validate/runner.js";
 export { CORE_VERSION } from "./version.js";

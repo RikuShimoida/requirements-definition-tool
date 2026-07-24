@@ -7,8 +7,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  type CheckRule,
+  loadCheckRules,
   loadQuestionTemplates,
+  loadRecommendRules,
   type QuestionCatalog,
+  type RecommendRule,
   type Result,
   type TemplateFile,
   type TemplateIssue,
@@ -28,6 +32,28 @@ export function resolveTemplatesDir(): string {
   if (override) return override;
   // dist/index.js から見て ../../../templates/questions = リポジトリ直下
   return fileURLToPath(new URL("../../../../templates/questions", import.meta.url));
+}
+
+/** templates/ のルート（questions/ の 1 つ上）。 */
+export function resolveTemplatesRoot(): string {
+  const override = process.env.RDT_TEMPLATES_DIR;
+  if (override) return join(override, "..");
+  return fileURLToPath(new URL("../../../../templates", import.meta.url));
+}
+
+/** 検証ルールを読み込む。 */
+export function loadChecks(): Result<CheckRule[], TemplateIssue> {
+  const path = join(resolveTemplatesRoot(), "checks", "rules.yaml");
+  return loadCheckRules({ name: "checks/rules.yaml", content: readFileSync(path, "utf8") });
+}
+
+/** 技術推奨の決定表を読み込む。 */
+export function loadRecommendations(): Result<RecommendRule[], TemplateIssue> {
+  const path = join(resolveTemplatesRoot(), "recommend", "stack-rules.yaml");
+  return loadRecommendRules({
+    name: "recommend/stack-rules.yaml",
+    content: readFileSync(path, "utf8"),
+  });
 }
 
 export function loadTemplatesFrom(dir: string): Result<QuestionCatalog, TemplateIssue> {

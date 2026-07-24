@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { CORE_VERSION } from "@rdt/core";
 import { Command } from "commander";
+import { runCheck } from "./commands/check.js";
 import { runContinue } from "./commands/continue.js";
 import { runNew } from "./commands/new.js";
 import { runStatus } from "./commands/status.js";
@@ -31,6 +32,14 @@ program
   .option("-d, --dir <path>", "プロジェクトのディレクトリ（既定: カレント）")
   .action(async (options) => {
     process.exitCode = await runContinue(options);
+  });
+
+program
+  .command("check")
+  .description("不足・矛盾を確認します（ドキュメントは生成しません）")
+  .option("-d, --dir <path>", "プロジェクトのディレクトリ（既定: カレント）")
+  .action((options) => {
+    process.exitCode = runCheck(options);
   });
 
 program
