@@ -8,12 +8,24 @@
  */
 
 export {
+  type QuestionLookup,
+  resolveChoices,
+  siblingChoices,
+} from "./flow/choices.js";
+export { evaluateCondition } from "./flow/condition.js";
+export {
+  activeQuestions,
+  allQuestionIds,
   buildCategoryIndex,
   isInProfile,
   nextQuestion,
-  plannedQuestions,
 } from "./flow/planner.js";
 export { computeProgress, type Progress } from "./flow/progress.js";
+export {
+  diffTemplates,
+  type TemplateDiff,
+  withKnownQuestionIds,
+} from "./flow/template-diff.js";
 export {
   type Clock,
   type CreateProjectInput,
@@ -40,6 +52,8 @@ export {
   type ProjectData,
   type ProjectMeta,
   type ProjectStatus,
+  type RepeatRow,
+  type ScalarAnswer,
 } from "./schema/project.js";
 export {
   type Category,

@@ -9,14 +9,19 @@ Claude Code がこのリポジトリで作業するときに読むドキュメ�
 質問テンプレートに順番に回答すると、その回答をもとに**要件定義ドキュメント一式**（README.md / CLAUDE.md / `docs/` 配下9ファイル）と、
 GitHub にそのまま置けるリポジトリ初期ファイルを生成するツール。
 
-**現在のフェーズ: P2（対話と保存）完了。次は P3（条件分岐と繰り返し）。**
+**現在のフェーズ: P3（条件分岐と繰り返し）完了。次は P4（全カテゴリのテンプレート整備）。**
 
-> P2 で `rdt new` / `rdt continue` / `rdt status` が動く。質問は線形フロー（プロファイルで絞り込み）。
-> 条件分岐（`when`）と繰り返し（`repeat`）はまだ効かない。planner が repeat を出題対象から除外している。
-> P3 で `flow/planner.ts` を条件評価つきに差し替え、`repeat` のプロンプトを追加する。
+> P3 で条件分岐・繰り返し・choicesFrom・テンプレート差分検出まで動く。
+> - 条件式の評価は `flow/condition.ts`（宣言的・`eval` 不使用）。
+> - `flow/planner.ts` が条件と依存順（pending）を解決。除外された質問は進捗の分母から外れる。
+> - `repeat` は CLI の `ui/prompt.ts` の `askRepeat`（追加/編集/削除/完了、min/max、@siblings）。
+> - `rdt continue` はテンプレート変更（質問の追加/削除）を検出して知らせる。
 >
 > **CLI の対話は自動テストしていない**（計画 TS5）。core のロジックは単体テストで厚く覆う。
 > 対話の動作確認は手動チェックリスト（docs/mvp-plan.md §5.4）で行う。
+>
+> P4 は主にコンテンツ作業: `templates/questions/` に 02〜11 のカテゴリ YAML を書く。
+> スキーマは `packages/core/src/schema/question.ts`。書いたら loader.test.ts の実テンプレート検証が通ること。
 
 作業を始める前に必ず読むこと:
 

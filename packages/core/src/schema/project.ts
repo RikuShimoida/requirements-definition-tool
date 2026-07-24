@@ -23,15 +23,23 @@ export type AnswerStatus = z.infer<typeof AnswerStatusSchema>;
 /**
  * 回答 1 件の値。
  *
- * P2 の範囲はスカラーと文字列配列まで。repeat（オブジェクト配列）は P3 で追加する。
+ * スカラー・文字列配列に加え、repeat の「行の配列」を扱う。
+ * 行は { フィールドID: スカラー値 } のオブジェクト（例: 機能 1 件分）。
  * skipped の回答は value を持たない。
  */
-export const AnswerValueSchema = z.union([
+export const ScalarAnswerSchema = z.union([
   z.string(),
   z.number(),
   z.boolean(),
   z.array(z.string()),
 ]);
+export type ScalarAnswer = z.infer<typeof ScalarAnswerSchema>;
+
+/** repeat の 1 行。サブ質問 ID → 値。 */
+export const RepeatRowSchema = z.record(z.string(), ScalarAnswerSchema);
+export type RepeatRow = z.infer<typeof RepeatRowSchema>;
+
+export const AnswerValueSchema = z.union([ScalarAnswerSchema, z.array(RepeatRowSchema)]);
 export type AnswerValue = z.infer<typeof AnswerValueSchema>;
 
 export const AnswerRecordSchema = z
@@ -83,6 +91,12 @@ export const ProjectDataSchema = z
     /** 質問 ID → 回答。 */
     answers: z.record(z.string(), AnswerRecordSchema),
     openIssues: z.array(OpenIssueSchema),
+    /**
+     * 最後にセッションを行ったときに存在した質問 ID の一覧。
+     * 再開時にテンプレートの追加・削除を検出するために使う（3-6）。
+     * 古い project.json には無いので任意。
+     */
+    knownQuestionIds: z.array(z.string()).optional(),
   })
   .strict();
 export type ProjectData = z.infer<typeof ProjectDataSchema>;

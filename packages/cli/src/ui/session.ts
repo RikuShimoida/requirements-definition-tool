@@ -5,6 +5,7 @@
  * 進行ロジック自体は core が持ち、ここは「聞いて・記録して・保存する」だけ（W5）。
  */
 import {
+  allQuestionIds,
   buildCategoryIndex,
   computeProgress,
   nextQuestion,
@@ -12,6 +13,7 @@ import {
   type QuestionCatalog,
   recordAnswer,
   skipAnswer,
+  withKnownQuestionIds,
 } from "@rdt/core";
 import pc from "picocolors";
 import { saveProject } from "../io/workspace.js";
@@ -40,7 +42,14 @@ export async function runQuestionLoop(
 ): Promise<SessionResult> {
   const clock = () => new Date();
   const categoryIndex = buildCategoryIndex(catalog.categories);
-  let project = initial;
+  const lookup = (id: string): ReturnType<QuestionCatalog["questionsById"]["get"]> =>
+    catalog.questionsById.get(id);
+  // このセッション時点のテンプレート構成を記録しておく（次回再開時の差分検出用 / 3-6）。
+  let project = withKnownQuestionIds(
+    initial,
+    allQuestionIds(catalog.categories, initial.meta.profile),
+  );
+  saveProject(outputDir, project);
   let lastCategoryId: string | null = null;
 
   for (;;) {
@@ -56,7 +65,7 @@ export async function runQuestionLoop(
     }
 
     try {
-      const result = await askQuestion(question);
+      const result = await askQuestion(question, { project, lookup });
       project =
         result.kind === "answer"
           ? recordAnswer(project, question.id, result.value, clock)

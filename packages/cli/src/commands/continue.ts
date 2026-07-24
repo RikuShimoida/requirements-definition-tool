@@ -2,10 +2,10 @@
  * rdt continue — 中断した質問セッションを再開する。
  */
 import { resolve } from "node:path";
-import { computeProgress } from "@rdt/core";
+import { allQuestionIds, computeProgress, diffTemplates } from "@rdt/core";
 import { loadTemplatesFrom, resolveTemplatesDir } from "../io/templates.js";
 import { loadProject } from "../io/workspace.js";
-import { dim, failure, info, success } from "../ui/report.js";
+import { dim, failure, info, success, warn } from "../ui/report.js";
 import { reportSessionEnd, runQuestionLoop } from "../ui/session.js";
 
 export interface ContinueOptions {
@@ -28,6 +28,22 @@ export async function runContinue(options: ContinueOptions): Promise<number> {
   }
 
   const project = loaded.value;
+
+  // テンプレートが前回から変わっていれば知らせる（3-6）。
+  // 追加された質問は未応答なので、このあとのループで自然に出題される。
+  const diff = diffTemplates(
+    project,
+    allQuestionIds(catalog.value.categories, project.meta.profile),
+  );
+  if (!diff.baseline && (diff.added.length > 0 || diff.removed.length > 0)) {
+    warn("前回から質問テンプレートが変わっています:");
+    if (diff.added.length > 0)
+      info(`  追加された質問: ${diff.added.length} 件（このあと出題されます）`);
+    if (diff.removed.length > 0) {
+      info(`  削除された質問: ${diff.removed.length} 件（既存の回答は保持されます）`);
+    }
+  }
+
   const progress = computeProgress(catalog.value.categories, project);
 
   if (progress.complete) {
