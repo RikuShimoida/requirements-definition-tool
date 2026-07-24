@@ -111,7 +111,8 @@ function validateText(question: Question, value: string): string | true {
     return `${rules.maxLength} 文字以内で入力してください。`;
   }
   if (rules?.pattern !== undefined && !new RegExp(rules.pattern).test(trimmed)) {
-    return "形式が正しくありません。";
+    // テンプレートが説明文を持っていればそれを使う。正規表現を見せても伝わらないため。
+    return rules.patternMessage ?? "形式が正しくありません。";
   }
   return true;
 }

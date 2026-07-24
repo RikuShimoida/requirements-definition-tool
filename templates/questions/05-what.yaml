@@ -1,0 +1,63 @@
+# What カテゴリ
+# ここでの storesData / needsAuth が、データモデル・How の出し分けに使われる。
+id: what
+version: 1
+order: 5
+title: What（何を作るのか）
+description: プロダクトでできることの輪郭を決めます。機能の詳細は次の「機能要件」で詰めます。
+
+questions:
+  - id: what.capabilities
+    type: longtext
+    label: ユーザーはこのプロダクトで何ができますか？
+    help: できることを文章で。箇条書きでも構いません。
+    example: 日報を投稿でき、週次のサマリーを自動生成して閲覧できる
+    required: true
+    allowSkip: false
+    multiline: true
+    profiles: [quick, standard, full]
+    mapsTo: what.capabilities
+
+  - id: what.mustHave
+    type: list
+    label: 必須機能は何ですか？
+    help: これが無ければ成立しない機能を1行ずつ。
+    example: 日報の投稿 / 週次サマリーの生成
+    required: true
+    allowSkip: false
+    profiles: [quick, standard, full]
+    mapsTo: what.mustHave
+
+  - id: what.niceToHave
+    type: list
+    label: 将来的に追加したい機能は何ですか？
+    help: MVP には含めなくてよい機能を挙げてください。
+    example: Slack通知 / グラフ表示
+    profiles: [standard, full]
+    mapsTo: what.niceToHave
+
+  - id: what.storesData
+    type: confirm
+    label: どのような情報を保存しますか？（保存する情報はありますか）
+    help: データベースやファイルに保存するデータがあるかどうか。「はい」を選ぶとデータモデルの質問に進みます。
+    required: true
+    allowSkip: false
+    profiles: [quick, standard, full]
+    mapsTo: what.storesData
+
+  - id: what.externalServices
+    type: list
+    label: どのような外部サービスと連携しますか？
+    help: 使う予定の外部サービスを1行ずつ。無ければ空欄で保留してください。
+    example: Slack / GitHub / Stripe
+    profiles: [standard, full]
+    mapsTo: what.externalServices
+
+  - id: what.needsAuth
+    type: confirm
+    label: ログインや権限管理は必要ですか？
+    help: 「はい」を選ぶと、How で認証方式を聞きます。
+    required: true
+    allowSkip: false
+    profiles: [quick, standard, full]
+    mapsTo: what.needsAuth

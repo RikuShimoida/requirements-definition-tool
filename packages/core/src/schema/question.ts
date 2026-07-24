@@ -129,6 +129,12 @@ export const ValidateRulesSchema = z
     minLength: z.int().nonnegative().optional(),
     maxLength: z.int().positive().optional(),
     pattern: z.string().optional(),
+    /**
+     * pattern に一致しなかったときの説明文。
+     * 正規表現をそのまま見せても利用者には分からないため、
+     * 「何が正しい形式か」をテンプレート側の言葉で伝えられるようにする。
+     */
+    patternMessage: z.string().optional(),
     min: z.number().optional(),
     max: z.number().optional(),
   })

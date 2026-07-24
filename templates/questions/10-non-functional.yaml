@@ -1,0 +1,53 @@
+# 非機能要件カテゴリ（要件の穴 U-01 として追加）
+# non-functional-requirements.md の入力元。full プロファイルで出題する。
+id: nfr
+version: 1
+order: 10
+title: 非機能要件
+description: |
+  性能・セキュリティなど「どのように動くべきか」を整理します。
+  分からない項目は空欄で保留して構いません（未決事項に記録されます）。
+
+questions:
+  - id: nfr.security
+    type: list
+    label: セキュリティで気をつけたいことは？
+    help: 個人情報を扱う場合は特に重要です。1行ずつ。
+    example: パスワードはハッシュ化する / 通信を暗号化する
+    profiles: [full]
+    mapsTo: nfr.security
+
+  - id: nfr.performance
+    type: list
+    label: 性能（速さ）の要件は？
+    example: 一覧は1秒以内に表示する
+    profiles: [full]
+    mapsTo: nfr.performance
+
+  - id: nfr.availability
+    type: list
+    label: 可用性（止まらないこと）の要件は？
+    example: 平日日中は落ちないこと
+    profiles: [full]
+    mapsTo: nfr.availability
+
+  - id: nfr.maintainability
+    type: list
+    label: 保守性で重視することは？
+    example: 誰でも読めるコード / ドキュメントを残す
+    profiles: [full]
+    mapsTo: nfr.maintainability
+
+  - id: nfr.accessibility
+    type: list
+    label: アクセシビリティで配慮することは？
+    example: キーボードだけで操作できる / 色以外でも情報が伝わる
+    profiles: [full]
+    mapsTo: nfr.accessibility
+
+  - id: nfr.backup
+    type: list
+    label: バックアップ・データ保全の方針は？
+    example: 毎日自動バックアップ
+    profiles: [full]
+    mapsTo: nfr.backup

@@ -1,0 +1,44 @@
+# 媒体カテゴリ
+# ここでの回答が後続カテゴリ（画面・How）の出し分けを大きく左右する。
+id: medium
+version: 1
+order: 2
+title: 媒体
+description: どのような形で提供するかを決めます。ここでの選択が後続の質問を変えます。
+
+questions:
+  - id: medium.types
+    type: multiselect
+    label: どの形で提供しますか？（複数選択可）
+    help: 迷ったら主要なもの1つで構いません。後から追加できます。
+    required: true
+    allowSkip: false
+    profiles: [quick, standard, full]
+    mapsTo: medium.types
+    choices:
+      - { value: web, label: Webアプリ, description: ブラウザで使う }
+      - { value: cli, label: CLIツール, description: ターミナルで使うコマンド }
+      - { value: mobile, label: モバイルアプリ, description: iOS / Android }
+      - { value: desktop, label: デスクトップアプリ }
+      - { value: api, label: API, description: 他のプログラムから呼ばれるサーバ }
+
+  - id: medium.primary
+    type: select
+    label: そのうち、最初に作るのはどれですか？
+    help: MVP で最初にリリースする媒体を1つ選びます。
+    profiles: [quick, standard, full]
+    mapsTo: medium.primary
+    choicesFrom: medium.types
+    when:
+      question: medium.types
+      minSelected: 2
+
+  - id: medium.combinationNote
+    type: longtext
+    label: 複数の媒体をどう組み合わせますか？
+    help: 例）Webとモバイルでバックエンドを共有する、など。分かる範囲で構いません。
+    profiles: [standard, full]
+    mapsTo: medium.combinationNote
+    when:
+      question: medium.types
+      minSelected: 2

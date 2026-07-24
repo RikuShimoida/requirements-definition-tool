@@ -1,0 +1,72 @@
+# 機能要件カテゴリ
+# 機能ごとに繰り返し入力する（repeat）。深い項目は空欄で保留してよい。
+id: functional
+version: 1
+order: 6
+title: 機能要件
+description: 機能を1つずつ登録します。細かい項目は分かる範囲で。空欄はあとで詰められます。
+
+questions:
+  - id: functional.features
+    type: repeat
+    label: 機能を登録してください
+    itemLabel: 機能
+    help: 「これが無ければ成立しない」ものから登録すると進めやすいです。
+    min: 1
+    max: 50
+    required: true
+    allowSkip: false
+    profiles: [standard, full]
+    mapsTo: features
+    fields:
+      - id: name
+        type: text
+        label: 機能名
+        required: true
+        allowSkip: false
+      - id: purpose
+        type: text
+        label: この機能の目的は？
+      - id: actors
+        type: list
+        label: 誰が使いますか？
+      - id: input
+        type: text
+        label: 入力は何ですか？
+        help: この機能に与えるデータ・操作。
+      - id: process
+        type: longtext
+        label: 何をしますか？（処理内容）
+      - id: output
+        type: text
+        label: 出力は何ですか？
+        help: この機能の結果として得られるもの。
+      - id: happyPath
+        type: longtext
+        label: 正常に動いたとき、何が起こりますか？
+      - id: errorCases
+        type: list
+        label: 失敗しうるケースは？
+        example: 入力が空 / 権限がない
+      - id: priority
+        type: select
+        label: 優先度
+        required: true
+        allowSkip: false
+        choices:
+          - { value: P0, label: 高（必須） }
+          - { value: P1, label: 中 }
+          - { value: P2, label: 低（将来） }
+      - id: isMvp
+        type: confirm
+        label: 最初のリリース（MVP）に含めますか？
+        required: true
+        allowSkip: false
+      - id: dependsOn
+        type: multiselect
+        label: どの機能に依存しますか？（先に登録した機能から選べます）
+        choicesFrom: "@siblings"
+      - id: acceptance
+        type: list
+        label: 受け入れ条件（満たすべきこと）
+        example: 有効な入力で成功する / 不正な入力ではエラーになる

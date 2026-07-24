@@ -1,0 +1,61 @@
+# ユーザーカテゴリ
+id: users
+version: 1
+order: 4
+title: ユーザー（誰が使うのか）
+description: 利用者像を明確にします。技術選定や画面設計の前提になります。
+
+questions:
+  - id: users.targets
+    type: list
+    label: 誰が利用しますか？
+    help: 利用者の種類を1行ずつ。役割や職種で構いません。
+    example: 開発チームのメンバー / チームのマネージャー
+    required: true
+    allowSkip: false
+    profiles: [quick, standard, full]
+    mapsTo: users.targets
+
+  - id: users.primaryUser
+    type: text
+    label: メインユーザーは誰ですか？
+    help: 最も重要な利用者を一言で。
+    example: 日報を書く開発メンバー
+    profiles: [quick, standard, full]
+    mapsTo: users.primaryUser
+
+  - id: users.usageMode
+    type: select
+    label: 1人で使うものですか、複数人で使うものですか？
+    required: true
+    allowSkip: false
+    profiles: [quick, standard, full]
+    mapsTo: users.usageMode
+    choices:
+      - { value: single, label: 1人で使う }
+      - { value: multi, label: 複数人で使う }
+
+  - id: users.expectedUserCount
+    type: text
+    label: 想定する利用人数はどれくらいですか？
+    help: "おおよそで構いません（例: 数人 / 数十人 / 数百人以上）。"
+    profiles: [standard, full]
+    mapsTo: users.expectedUserCount
+
+  - id: users.itLiteracy
+    type: select
+    label: ユーザーはどの程度のIT知識を持っていますか？
+    help: 技術用語がどこまで通じるかの目安です。画面や説明の作り方に影響します。
+    profiles: [standard, full]
+    mapsTo: users.itLiteracy
+    choices:
+      - { value: low, label: 低い（技術用語は通じない） }
+      - { value: mid, label: 普通（一般的なアプリは使える） }
+      - { value: high, label: 高い（開発者・技術者） }
+
+  - id: users.needsAdmin
+    type: confirm
+    label: 管理者は必要ですか？
+    help: ユーザー管理やデータ管理を行う特別な権限の利用者が必要か。
+    profiles: [standard, full]
+    mapsTo: users.needsAdmin
