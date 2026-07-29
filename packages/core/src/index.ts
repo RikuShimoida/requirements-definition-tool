@@ -40,6 +40,13 @@ export {
   generateDocuments,
   type RenderContext,
 } from "./generate/registry.js";
+export {
+  fillLicense,
+  generateGitignore,
+  type LicenseId,
+  SUPPORTED_LICENSES,
+  selectedLicense,
+} from "./generate/repo-files.js";
 export { buildView, type DocView, UNANSWERED, UNDECIDED } from "./generate/view.js";
 export {
   type Clock,

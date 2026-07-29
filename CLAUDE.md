@@ -9,7 +9,19 @@ Claude Code がこのリポジトリで作業するときに読むドキュメ�
 質問テンプレートに順番に回答すると、その回答をもとに**要件定義ドキュメント一式**（README.md / CLAUDE.md / `docs/` 配下9ファイル）と、
 GitHub にそのまま置けるリポジトリ初期ファイルを生成するツール。
 
-**現在のフェーズ: P6（ドキュメント生成）完了。次は P7（出力と編集の仕上げ）。**
+**現在のフェーズ: P7 完了 = MVP 達成。次は P8（GitHub 連携・MVP対象外）。**
+
+> P7 で MVP が完成。`rdt new/continue/edit/check/generate/status` が動く。
+> - `rdt generate` は docs 11 ファイルに加え `.gitignore` と LICENSE を出す。
+>   `.gitignore` は技術未選択でも `.env` 系を必ず含む（NF-S2）。
+> - LICENSE は MIT のみ全文同梱。Apache-2.0 / GPL-3.0 は著作権表示＋公式URLの
+>   案内のみで、生成時に「全文を追記せよ」と警告する（全文は未同梱 / U-14 の制約）。
+> - `rdt edit` は カテゴリ→質問を選んで聞き直し、条件変化で増えた質問も続けて聞く。
+> - 手編集検出: 生成ファイルのハッシュを project.generatedHashes に保存し、
+>   再生成時にディスク内容と照合。手編集された更新ファイルは 1 つずつ上書き確認する。
+>
+> MVP ゴール（質問→ローカルに GitHub 配置可能な一式）を実機で確認済み:
+> new→回答→推奨→チェック→generate→git commit が通し完走。ネットワーク不要。
 
 > P6 で `rdt generate` が README / CLAUDE.md / docs 配下9ファイル（計11）を生成する。
 > - 生成器（`generate/`）は core にあり**文字列を返すだけ**。書き込みは cli（W4）。

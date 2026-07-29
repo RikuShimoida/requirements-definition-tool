@@ -119,6 +119,11 @@ export const ProjectDataSchema = z
     knownQuestionIds: z.array(z.string()).optional(),
     /** 質問 ID → その回答がどう決まったか。記録が無ければ user 扱い。 */
     decisions: z.record(z.string(), DecisionSchema).optional(),
+    /**
+     * 最後に生成したファイルのハッシュ（相対パス → ハッシュ）。
+     * 再生成時に「手編集された形跡があるか」を判定するために使う（7-4）。
+     */
+    generatedHashes: z.record(z.string(), z.string()).optional(),
   })
   .strict();
 export type ProjectData = z.infer<typeof ProjectDataSchema>;

@@ -3,6 +3,7 @@ import { CORE_VERSION } from "@rdt/core";
 import { Command } from "commander";
 import { runCheck } from "./commands/check.js";
 import { runContinue } from "./commands/continue.js";
+import { runEdit } from "./commands/edit.js";
 import { runGenerate } from "./commands/generate.js";
 import { runNew } from "./commands/new.js";
 import { runStatus } from "./commands/status.js";
@@ -33,6 +34,14 @@ program
   .option("-d, --dir <path>", "プロジェクトのディレクトリ（既定: カレント）")
   .action(async (options) => {
     process.exitCode = await runContinue(options);
+  });
+
+program
+  .command("edit")
+  .description("回答を個別に修正します")
+  .option("-d, --dir <path>", "プロジェクトのディレクトリ（既定: カレント）")
+  .action(async (options) => {
+    process.exitCode = await runEdit(options);
   });
 
 program
