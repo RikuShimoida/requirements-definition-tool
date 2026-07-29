@@ -8,6 +8,7 @@ import { runGenerate } from "./commands/generate.js";
 import { runGithubCreate, runGithubIssues } from "./commands/github.js";
 import { runNew } from "./commands/new.js";
 import { runStatus } from "./commands/status.js";
+import { runSuggest } from "./commands/suggest.js";
 import { failure } from "./ui/report.js";
 import { CLI_VERSION } from "./version.js";
 
@@ -84,6 +85,16 @@ github
   .option("-y, --yes", "確認プロンプトを省略します")
   .action(async (options) => {
     process.exitCode = await runGithubIssues(options);
+  });
+
+program
+  .command("suggest")
+  .description("AI による助言を得ます（要 ANTHROPIC_API_KEY。既定は無効）")
+  .option("-d, --dir <path>", "プロジェクトのディレクトリ（既定: カレント）")
+  .option("--write", `助言を ${"docs/ai-suggestions.md"} に保存します`)
+  .option("-y, --yes", "確認プロンプトを省略します")
+  .action(async (options) => {
+    process.exitCode = await runSuggest(options);
   });
 
 program

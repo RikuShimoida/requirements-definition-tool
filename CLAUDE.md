@@ -9,7 +9,18 @@ Claude Code がこのリポジトリで作業するときに読むドキュメ�
 質問テンプレートに順番に回答すると、その回答をもとに**要件定義ドキュメント一式**（README.md / CLAUDE.md / `docs/` 配下9ファイル）と、
 GitHub にそのまま置けるリポジトリ初期ファイルを生成するツール。
 
-**現在のフェーズ: P8（GitHub 連携）完了。MVP + GitHub 連携まで動く。次は P9（AI）/ P10（Web UI）。**
+**現在のフェーズ: P9（AI 連携）完了。次は P10（Web UI）。**
+
+> P9 で `rdt suggest`（AI 助言）が動く。**既定は無効。**ANTHROPIC_API_KEY があるときだけ Claude を呼ぶ。
+> - `Enricher` インターフェースと `NullEnricher`（既定・無効）は **core**（`ai/enricher.ts`）。
+>   core は AI を「呼ぶ」だけで実装を持たず、ネットワークにも触れない（許可された 3 つ目の境界）。
+> - Claude 実装は独立パッケージ **`@rdt/ai`**（core + `@anthropic-ai/sdk` に依存）。
+>   API 呼び出しは `Complete` 関数として注入し、テストは擬似関数で検証（ネットワーク不要）。
+>   モデルは `claude-opus-4-8`、adaptive thinking。**API キーは環境変数からのみ。保存しない**（NF-S1）。
+> - **助言は回答を書き換えない・生成物へ自動反映しない。**AI 生成であることを明示する（9-5）。
+>   `--write` で `docs/ai-suggestions.md`（AI生成の注記つき）に保存。
+> - **AI 無しで全機能が動くことをテストで担保**（NullEnricher / 9-4）。
+> - 依存の向き: cli → ai、cli → core、ai → core。core → ai は無し。
 
 > P8 で `rdt github create` / `rdt github issues` が動く（gh CLI へ委譲）。
 > - `packages/github` は独立パッケージ。**core にも他にも依存しない**（GH1）。
@@ -98,7 +109,9 @@ GitHub にそのまま置けるリポジトリ初期ファイルを生成する�
 │   │   └── src/
 │   │       ├── index.ts
 │   │       └── github/plan.ts  ProjectData → GitHub 実行内容への変換
-│   └── github/        @rdt/github — GitHub 連携（gh CLI 委譲。core 非依存）
+│   ├── github/        @rdt/github — GitHub 連携（gh CLI 委譲。core 非依存）
+│   │   └── src/index.ts
+│   └── ai/            @rdt/ai — AI 補完（Claude API。既定は無効。core に依存）
 │       └── src/index.ts
 ├── templates/         コードではなくデータ
 │   ├── questions/     質問テンプレート（11カテゴリ）

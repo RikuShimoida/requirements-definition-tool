@@ -8,6 +8,13 @@
  */
 
 export {
+  buildEnrichmentInput,
+  type Enricher,
+  type EnrichmentInput,
+  NullEnricher,
+  type Suggestion,
+} from "./ai/enricher.js";
+export {
   type QuestionLookup,
   resolveChoices,
   siblingChoices,

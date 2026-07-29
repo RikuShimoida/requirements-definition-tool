@@ -19,6 +19,7 @@
     "@rdt/core": "0.1.0",
     "commander": "^15.0.0",
     "picocolors": "^1.1.1",
-    "@rdt/github": "0.1.0"
+    "@rdt/github": "0.1.0",
+    "@rdt/ai": "0.1.0"
   }
 }
