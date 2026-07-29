@@ -1,0 +1,37 @@
+# 非機能要件
+
+> 生成日時: <%= it.meta.generatedAt %> / ツール: v<%= it.meta.toolVersion %>
+
+<% var sections = [
+  { title: "セキュリティ", path: "nfr.security" },
+  { title: "パフォーマンス", path: "nfr.performance" },
+  { title: "可用性", path: "nfr.availability" },
+  { title: "保守性", path: "nfr.maintainability" },
+  { title: "アクセシビリティ", path: "nfr.accessibility" },
+  { title: "バックアップ", path: "nfr.backup" }
+]; %>
+<% sections.forEach(function (section) { %>
+## <%= section.title %>
+
+<% var values = it.items(section.path); %>
+<% if (values.length > 0) { %>
+<% values.forEach(function (v) { %>
+- <%= v %>
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>
+
+<% }) %>
+## 個人情報・機密情報の取り扱い
+
+<% var pii = it.entities.filter(function (e) { return e.containsPii; }); %>
+<% if (pii.length > 0) { %>
+次のデータは個人情報・機密情報を含みます。取り扱いに注意してください。
+
+<% pii.forEach(function (e) { %>
+- **<%= e.name %>** — <%= e.description %>
+<% }) %>
+<% } else { %>
+個人情報・機密情報を含むデータは登録されていません。
+<% } %>

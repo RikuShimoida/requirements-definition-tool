@@ -1,0 +1,76 @@
+# アーキテクチャ
+
+> 生成日時: <%= it.meta.generatedAt %> / ツール: v<%= it.meta.toolVersion %>
+
+## 技術スタック
+
+| 領域 | 採用 | 決め方 | 理由 |
+|---|---|---|---|
+<% it.techChoices.forEach(function (c) { %>
+| <%= c.label %> | <%= c.value %> | <%= c.sourceLabel %> | <%= c.reason !== "" ? c.reason : "—" %> |
+<% }) %>
+
+<% var recommended = it.techChoices.filter(function (c) { return c.source === "recommended"; }); %>
+<% if (recommended.length > 0) { %>
+> 「ツールの推奨」の項目は、回答内容をもとに自動で提案されたものです。
+> 必ず内容を確認してください。
+
+<% recommended.forEach(function (c) { %>
+<% if (c.alternatives.length > 0) { %>
+- **<%= c.label %>** の代替案: <%= c.alternatives.join(" / ") %>
+<% } %>
+<% }) %>
+<% } %>
+
+<% var undecided = it.techChoices.filter(function (c) { return c.source === "undecided" || c.value === "（未回答）"; }); %>
+<% if (undecided.length > 0) { %>
+### まだ決まっていない項目
+
+<% undecided.forEach(function (c) { %>
+- <%= c.label %>
+<% }) %>
+<% } %>
+
+## 媒体
+
+<%= it.text("medium.types") %>
+
+<% if (it.has("medium.primary")) { %>
+最初に作るのは **<%= it.text("medium.primary") %>** です。
+<% } %>
+
+<% if (it.has("medium.combinationNote")) { %>
+<%= it.text("medium.combinationNote") %>
+<% } %>
+
+## システム構成
+
+```mermaid
+<%= it.mermaid.architecture %>
+```
+
+## 外部サービス
+
+<% if (it.items("what.externalServices").length > 0) { %>
+<% it.items("what.externalServices").forEach(function (s) { %>
+- <%= s %>
+<% }) %>
+<% } else { %>
+連携する外部サービスはありません。
+<% } %>
+
+<% if (it.items("how.externalApis").length > 0) { %>
+### 利用する外部 API
+
+<% it.items("how.externalApis").forEach(function (a) { %>
+- <%= a %>
+<% }) %>
+<% } %>
+
+## 認証
+
+<% if (it.text("what.needsAuth") === "はい") { %>
+認証・権限管理が必要です。方式: **<%= it.text("how.auth") %>**
+<% } else { %>
+認証は不要です。
+<% } %>

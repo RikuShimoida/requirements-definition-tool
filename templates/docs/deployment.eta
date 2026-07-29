@@ -1,0 +1,47 @@
+# デプロイ
+
+> 生成日時: <%= it.meta.generatedAt %> / ツール: v<%= it.meta.toolVersion %>
+
+## デプロイ先
+
+| 項目 | 内容 |
+|---|---|
+| デプロイ先 | <%= it.text("how.deployTarget") %> |
+| インフラ | <%= it.text("how.infra") %> |
+| 想定予算 | <%= it.text("how.budget") %> |
+| 運用体制 | <%= it.text("how.opsTeam") %> |
+
+## 環境構成
+
+| 環境 | 用途 |
+|---|---|
+| local | 開発者の手元 |
+| production | 本番 |
+
+> 必要に応じてステージング環境を追加してください。
+
+## CI/CD
+
+**CI/CD**: <%= it.text("how.cicd") %>
+**テスト方針**: <%= it.text("how.testing") %>
+
+## 環境変数
+
+<% var envs = []; %>
+<% if (it.text("what.needsAuth") === "はい") { envs.push({ name: "AUTH_SECRET", note: "認証のための秘密鍵" }); } %>
+<% if (it.has("how.database")) { envs.push({ name: "DATABASE_URL", note: "データベース接続情報" }); } %>
+<% it.items("what.externalServices").forEach(function (s) { envs.push({ name: "（" + s + " 用のキー）", note: s + " との連携に使用" }); }); %>
+<% it.items("how.externalApis").forEach(function (a) { envs.push({ name: "（" + a + " 用のキー）", note: a + " との連携に使用" }); }); %>
+<% if (envs.length > 0) { %>
+| 変数名 | 用途 |
+|---|---|
+<% envs.forEach(function (e) { %>
+| `<%= e.name %>` | <%= e.note %> |
+<% }) %>
+
+> **秘密情報は絶対にリポジトリへコミットしないでください。**
+> `.env` は `.gitignore` に含まれています。`.env.example` に変数名だけを置き、
+> 実際の値は各環境の設定画面や秘密情報管理サービスで渡してください。
+<% } else { %>
+現時点で必要な環境変数はありません。外部サービスや認証を追加したら見直してください。
+<% } %>

@@ -7,6 +7,7 @@
 
 import {
   type AnswerValue,
+  type Decision,
   type OpenIssue,
   PROJECT_SCHEMA_VERSION,
   type ProjectData,
@@ -88,6 +89,21 @@ export function skipAnswer(project: ProjectData, issue: OpenIssue, clock: Clock)
       [issue.questionId]: { status: "skipped", answeredAt: now },
     },
     openIssues,
+  };
+}
+
+/**
+ * 回答がどう決まったかを記録する。
+ * 推奨を採用した場合の理由を生成物へ引き継ぐために使う。
+ */
+export function recordDecision(
+  project: ProjectData,
+  questionId: string,
+  decision: Decision,
+): ProjectData {
+  return {
+    ...project,
+    decisions: { ...project.decisions, [questionId]: decision },
   };
 }
 

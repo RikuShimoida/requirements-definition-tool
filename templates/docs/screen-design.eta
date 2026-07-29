@@ -1,0 +1,46 @@
+# 画面設計
+
+> 生成日時: <%= it.meta.generatedAt %> / ツール: v<%= it.meta.toolVersion %>
+
+<% if (it.screens.length === 0) { %>
+画面は登録されていません。CLI や API のみの構成では画面設計は不要です。
+<% } else { %>
+**PC / スマートフォンの対応方針**: <%= it.text("screens.responsive") %>
+
+## 画面一覧
+
+| ID | 画面名 | 目的 | 管理画面 |
+|---|---|---|:---:|
+<% it.screens.forEach(function (s) { %>
+| <%= s.id %> | <%= s.name %> | <%= s.purpose %> | <%= s.isAdmin ? "✅" : "—" %> |
+<% }) %>
+
+## 画面別詳細
+
+<% it.screens.forEach(function (s) { %>
+### <%= s.id %> <%= s.name %>
+
+**目的**: <%= s.purpose %>
+
+**主要コンポーネント**:
+<% if (s.components.length > 0) { %>
+<% s.components.forEach(function (c) { %>
+- <%= c %>
+<% }) %>
+<% } else { %>
+- （未回答）
+<% } %>
+
+**遷移先**: <%= s.transitionsTo.length > 0 ? s.transitionsTo.join("、") : "なし" %>
+
+<% }) %>
+## 画面遷移図
+
+<% if (it.mermaid.screenFlow !== "") { %>
+```mermaid
+<%= it.mermaid.screenFlow %>
+```
+<% } else { %>
+（画面が登録されていないため省略）
+<% } %>
+<% } %>

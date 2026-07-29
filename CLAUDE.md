@@ -9,7 +9,20 @@ Claude Code がこのリポジトリで作業するときに読むドキュメ�
 質問テンプレートに順番に回答すると、その回答をもとに**要件定義ドキュメント一式**（README.md / CLAUDE.md / `docs/` 配下9ファイル）と、
 GitHub にそのまま置けるリポジトリ初期ファイルを生成するツール。
 
-**現在のフェーズ: P5（検証と推奨）完了。次は P6（ドキュメント生成）。**
+**現在のフェーズ: P6（ドキュメント生成）完了。次は P7（出力と編集の仕上げ）。**
+
+> P6 で `rdt generate` が README / CLAUDE.md / docs 配下9ファイル（計11）を生成する。
+> - 生成器（`generate/`）は core にあり**文字列を返すだけ**。書き込みは cli（W4）。
+> - 出力 Markdown の本文は `templates/docs/*.eta`（Eta）。文言をコードに埋めない。
+> - Mermaid（ER図・画面遷移図・構成図）は `generate/mermaid.ts` がテキスト生成。
+>   識別子はサニタイズ。0 件のときは空文字を返し、テンプレート側で節を省く。
+> - 未回答は「（未回答）」に統一（`generate/view.ts` の UNANSWERED）。
+> - Eta の制御タグが残す空行で Markdown テーブルが壊れるため、`registry.ts` の
+>   normalize でテーブル/箇条書きの行間空行を詰めている。テンプレート編集時は
+>   生成物のテーブルが崩れていないか必ず目視する。
+> - 生成日時は現在時刻でなく project.meta.updatedAt を使う（毎回差分が出るのを防ぐ）。
+> - 生成物は**スナップショットテスト**で固定（generate.test.ts）。テンプレートを
+>   変えたら `npm test -- generate -u` でスナップショットを更新し、差分を目視する。
 
 > P5 で不足・矛盾の検出と技術推奨が動く。どちらもルールは YAML（`templates/checks/`,
 > `templates/recommend/`）にあり、コードには「形」だけを持つ。
@@ -85,7 +98,7 @@ GitHub にそのまま置けるリポジトリ初期ファイルを生成する�
 | CLI | commander、@inquirer/prompts（P2 で導入予定） |
 | テンプレート定義 | YAML（P1 で導入予定） |
 | スキーマ検証 | zod（P1 で導入予定） |
-| ドキュメント生成 | Eta（P6 で導入予定） |
+| ドキュメント生成 | Eta |
 | テスト | Vitest |
 | Lint / Format | Biome |
 | GitHub 連携 | `gh` CLI へ委譲（P8） |

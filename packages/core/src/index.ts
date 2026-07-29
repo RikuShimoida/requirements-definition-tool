@@ -27,11 +27,27 @@ export {
   withKnownQuestionIds,
 } from "./flow/template-diff.js";
 export {
+  renderArchitecture,
+  renderErDiagram,
+  renderScreenFlow,
+  sanitizeLabel,
+} from "./generate/mermaid.js";
+export {
+  type DocTemplate,
+  type GeneratedFile,
+  type GenerationFailure,
+  type GenerationResult,
+  generateDocuments,
+  type RenderContext,
+} from "./generate/registry.js";
+export { buildView, type DocView, UNANSWERED, UNDECIDED } from "./generate/view.js";
+export {
   type Clock,
   type CreateProjectInput,
   createProject,
   isResolved,
   recordAnswer,
+  recordDecision,
   skipAnswer,
   toSlug,
 } from "./project/model.js";
@@ -58,6 +74,9 @@ export {
   type AnswerRecord,
   type AnswerStatus,
   type AnswerValue,
+  DECISION_SOURCES,
+  type Decision,
+  type DecisionSource,
   type OpenIssue,
   PROJECT_SCHEMA_VERSION,
   PROJECT_STATUSES,

@@ -67,6 +67,26 @@ export const OpenIssueSchema = z
   .strict();
 export type OpenIssue = z.infer<typeof OpenIssueSchema>;
 
+/**
+ * その回答がどう決まったか。
+ *
+ * 生成ドキュメントに「なぜこの技術を選んだか」を残すために持つ（課題 C3）。
+ * user 以外は、あとから見直すべき箇所として区別できる。
+ */
+export const DECISION_SOURCES = ["user", "recommended", "undecided"] as const;
+export const DecisionSourceSchema = z.enum(DECISION_SOURCES);
+export type DecisionSource = z.infer<typeof DecisionSourceSchema>;
+
+export const DecisionSchema = z
+  .object({
+    source: DecisionSourceSchema,
+    /** recommended のときの推奨理由。 */
+    reason: z.string().optional(),
+    alternatives: z.array(z.string()).optional(),
+  })
+  .strict();
+export type Decision = z.infer<typeof DecisionSchema>;
+
 export const PROJECT_STATUSES = ["draft", "answered", "generated"] as const;
 export const ProjectStatusSchema = z.enum(PROJECT_STATUSES);
 export type ProjectStatus = z.infer<typeof ProjectStatusSchema>;
@@ -97,6 +117,8 @@ export const ProjectDataSchema = z
      * 古い project.json には無いので任意。
      */
     knownQuestionIds: z.array(z.string()).optional(),
+    /** 質問 ID → その回答がどう決まったか。記録が無ければ user 扱い。 */
+    decisions: z.record(z.string(), DecisionSchema).optional(),
   })
   .strict();
 export type ProjectData = z.infer<typeof ProjectDataSchema>;
