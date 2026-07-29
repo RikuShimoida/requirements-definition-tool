@@ -6,6 +6,7 @@ export default defineConfig({
     alias: {
       // ビルド済み dist ではなくソースを直接テストする
       "@rdt/core": fileURLToPath(new URL("./packages/core/src/index.ts", import.meta.url)),
+      "@rdt/github": fileURLToPath(new URL("./packages/github/src/index.ts", import.meta.url)),
     },
   },
   test: {

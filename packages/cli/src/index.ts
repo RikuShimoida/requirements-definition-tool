@@ -5,6 +5,7 @@ import { runCheck } from "./commands/check.js";
 import { runContinue } from "./commands/continue.js";
 import { runEdit } from "./commands/edit.js";
 import { runGenerate } from "./commands/generate.js";
+import { runGithubCreate, runGithubIssues } from "./commands/github.js";
 import { runNew } from "./commands/new.js";
 import { runStatus } from "./commands/status.js";
 import { failure } from "./ui/report.js";
@@ -59,6 +60,30 @@ program
   .option("-y, --yes", "確認プロンプトを省略します")
   .action(async (options) => {
     process.exitCode = await runGenerate(options);
+  });
+
+const github = program
+  .command("github")
+  .description("GitHub 連携（gh CLI を使用。実行前に内容を確認します）");
+
+github
+  .command("create")
+  .description("GitHub リポジトリを作成し、初期コミットを push します")
+  .option("-d, --dir <path>", "プロジェクトのディレクトリ（既定: カレント）")
+  .option("--dry-run", "実行内容を表示するだけで、作成はしません")
+  .option("-y, --yes", "確認プロンプトを省略します")
+  .action(async (options) => {
+    process.exitCode = await runGithubCreate(options);
+  });
+
+github
+  .command("issues")
+  .description("開発タスク（機能）を GitHub Issues に登録します")
+  .option("-d, --dir <path>", "プロジェクトのディレクトリ（既定: カレント）")
+  .option("--dry-run", "実行内容を表示するだけで、登録はしません")
+  .option("-y, --yes", "確認プロンプトを省略します")
+  .action(async (options) => {
+    process.exitCode = await runGithubIssues(options);
   });
 
 program

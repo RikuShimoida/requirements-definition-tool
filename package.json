@@ -12,7 +12,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @rdt/core && npm run build -w @rdt/cli",
+    "build": "npm run build -w @rdt/core && npm run build -w @rdt/github && npm run build -w @rdt/cli",
     "typecheck": "tsc -p tsconfig.check.json",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",

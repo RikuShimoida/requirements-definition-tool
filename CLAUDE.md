@@ -9,7 +9,17 @@ Claude Code がこのリポジトリで作業するときに読むドキュメ�
 質問テンプレートに順番に回答すると、その回答をもとに**要件定義ドキュメント一式**（README.md / CLAUDE.md / `docs/` 配下9ファイル）と、
 GitHub にそのまま置けるリポジトリ初期ファイルを生成するツール。
 
-**現在のフェーズ: P7 完了 = MVP 達成。次は P8（GitHub 連携・MVP対象外）。**
+**現在のフェーズ: P8（GitHub 連携）完了。MVP + GitHub 連携まで動く。次は P9（AI）/ P10（Web UI）。**
+
+> P8 で `rdt github create` / `rdt github issues` が動く（gh CLI へ委譲）。
+> - `packages/github` は独立パッケージ。**core にも他にも依存しない**（GH1）。
+>   gh/git の実行は注入された CommandRunner 経由（テストは偽ランナーで引数を検証）。
+> - **トークンを持たない**。認証は gh に委ねる（GH2 / NF-S1）。
+> - 実行前に必ず内容を提示して承認（GH3）。公開範囲の既定は private（GH4）。
+> - 既存リポジトリは壊さない。force push・削除は未実装（GH5）。`--dry-run` あり（GH6）。
+> - ProjectData → 実行内容（RepoPlan / Issue）への変換は cli 側（packages/cli/src/github/plan.ts）。
+>   github パッケージは要件の中身を知らない。
+> - 依存の向き: cli → github、cli → core。github → core は無し。
 
 > P7 で MVP が完成。`rdt new/continue/edit/check/generate/status` が動く。
 > - `rdt generate` は docs 11 ファイルに加え `.gitignore` と LICENSE を出す。
@@ -84,7 +94,11 @@ GitHub にそのまま置けるリポジトリ初期ファイルを生成する�
 │   │   └── src/
 │   │       ├── index.ts        ★ 公開 API はここだけ
 │   │       └── *.test.ts       テストはソースと同居
-│   └── cli/           @rdt/cli — CLI（core の利用者。bin: rdt）
+│   ├── cli/           @rdt/cli — CLI（core / github の利用者。bin: rdt）
+│   │   └── src/
+│   │       ├── index.ts
+│   │       └── github/plan.ts  ProjectData → GitHub 実行内容への変換
+│   └── github/        @rdt/github — GitHub 連携（gh CLI 委譲。core 非依存）
 │       └── src/index.ts
 ├── templates/         コードではなくデータ
 │   ├── questions/     質問テンプレート（11カテゴリ）
@@ -97,7 +111,7 @@ GitHub にそのまま置けるリポジトリ初期ファイルを生成する�
 └── vitest.config.ts
 ```
 
-将来 `packages/github`（P8）、`packages/web`（P10）を追加する。
+将来 `packages/web`（P10）を追加する。
 
 ---
 
@@ -113,7 +127,7 @@ GitHub にそのまま置けるリポジトリ初期ファイルを生成する�
 | ドキュメント生成 | Eta |
 | テスト | Vitest |
 | Lint / Format | Biome |
-| GitHub 連携 | `gh` CLI へ委譲（P8） |
+| GitHub 連携 | `gh` CLI へ委譲（`@rdt/github`） |
 
 > TypeScript 7 では `baseUrl` が使えない。`paths` は `./` 始まりの相対パスで書くこと。
 

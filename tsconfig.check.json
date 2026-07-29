@@ -7,7 +7,8 @@
     "declarationMap": false,
     "sourceMap": false,
     "paths": {
-      "@rdt/core": ["./packages/core/src/index.ts"]
+      "@rdt/core": ["./packages/core/src/index.ts"],
+      "@rdt/github": ["./packages/github/src/index.ts"]
     },
     "types": ["node"]
   },
