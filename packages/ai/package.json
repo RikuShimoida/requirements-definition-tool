@@ -1,0 +1,26 @@
+{
+  "name": "@rdt/ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "要件定義支援ツールの AI 補完（Claude API。既定は無効）",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.115.0",
+    "@rdt/core": "0.1.0"
+  }
+}

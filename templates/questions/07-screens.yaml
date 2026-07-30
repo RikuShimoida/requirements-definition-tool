@@ -1,0 +1,55 @@
+# 画面構成カテゴリ
+# UI を持つ媒体（web / mobile / desktop）を選んだ場合のみ出題する。
+id: screens
+version: 1
+order: 7
+title: 画面構成
+description: 必要な画面と、その間の遷移を整理します。CLI や API のみの場合はスキップされます。
+
+questions:
+  - id: screens.responsive
+    type: select
+    label: PC とスマートフォンへの対応方針は？
+    profiles: [standard, full]
+    mapsTo: screens.responsive
+    when:
+      question: medium.types
+      includesAny: [web, mobile, desktop]
+    choices:
+      - { value: pc, label: PC 中心 }
+      - { value: sp, label: スマートフォン中心 }
+      - { value: both, label: 両対応（レスポンシブ） }
+
+  - id: screens.list
+    type: repeat
+    label: 画面を登録してください
+    itemLabel: 画面
+    help: 主要な画面から。遷移先は先に登録した画面から選べます。
+    min: 1
+    max: 40
+    profiles: [standard, full]
+    mapsTo: screens
+    when:
+      question: medium.types
+      includesAny: [web, mobile, desktop]
+    fields:
+      - id: name
+        type: text
+        label: 画面名
+        required: true
+        allowSkip: false
+        example: ダッシュボード
+      - id: purpose
+        type: text
+        label: この画面の目的は？
+      - id: components
+        type: list
+        label: 主要なコンポーネント（要素）は？
+        example: 一覧テーブル / 新規作成ボタン
+      - id: isAdmin
+        type: confirm
+        label: 管理者用の画面ですか？
+      - id: transitionsTo
+        type: multiselect
+        label: どの画面へ遷移しますか？（先に登録した画面から選べます）
+        choicesFrom: "@siblings"

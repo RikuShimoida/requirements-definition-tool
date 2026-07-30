@@ -1,0 +1,54 @@
+# Why カテゴリ
+id: why
+version: 1
+order: 3
+title: Why（なぜ作るのか）
+description: このプロダクトの存在理由を言語化します。ここが要件定義書の背景・価値になります。
+
+questions:
+  - id: why.motivation
+    type: longtext
+    label: なぜこのプロダクトを作りますか？
+    help: 動機を率直に書いてください。個人的な不便からで構いません。
+    example: 毎週の日報の集計を手作業でやっていて時間がかかるから
+    required: true
+    allowSkip: false
+    multiline: true
+    profiles: [quick, standard, full]
+    mapsTo: why.motivation
+    validate:
+      minLength: 10
+      maxLength: 2000
+
+  - id: why.problems
+    type: list
+    label: どのような課題を解決しますか？
+    help: 1行に1つずつ。解決したい問題を挙げてください。
+    example: 集計に毎週2時間かかっている
+    required: true
+    allowSkip: false
+    profiles: [quick, standard, full]
+    mapsTo: why.problems
+
+  - id: why.currentSolutions
+    type: list
+    label: 現在、その課題はどのように解決されていますか？
+    help: 今のやり方（手作業・既存ツールなど）を挙げてください。
+    example: スプレッドシートに手でコピペしている
+    profiles: [standard, full]
+    mapsTo: why.currentSolutions
+
+  - id: why.problemsWithCurrent
+    type: list
+    label: 既存の方法にはどのような問題がありますか？
+    example: ミスが起きる / 時間がかかる
+    profiles: [standard, full]
+    mapsTo: why.problemsWithCurrent
+
+  - id: why.successCriteria
+    type: list
+    label: このプロダクトが成功したと判断する基準は何ですか？
+    help: 測れる形が理想ですが、定性的でも構いません。
+    example: 集計時間が2時間から10分になる
+    profiles: [standard, full]
+    mapsTo: why.successCriteria

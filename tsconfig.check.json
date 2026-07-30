@@ -1,0 +1,17 @@
+{
+  "//": "型チェック専用。テストも含めて全ソースを見る。@rdt/core はビルド済み dist ではなくソースへ解決する。",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "paths": {
+      "@rdt/core": ["./packages/core/src/index.ts"],
+      "@rdt/github": ["./packages/github/src/index.ts"],
+      "@rdt/ai": ["./packages/ai/src/index.ts"]
+    },
+    "types": ["node"]
+  },
+  "include": ["packages/*/src/**/*.ts", "vitest.config.ts"]
+}

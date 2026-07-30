@@ -1,0 +1,114 @@
+# 要件定義
+
+> このドキュメントは requirements-definition-tool により生成されました。
+> 生成日時: <%= it.meta.generatedAt %> / ツール: v<%= it.meta.toolVersion %>
+> 回答を変更して再生成する場合は `rdt continue` → `rdt generate` を実行してください。
+
+## サマリー
+
+**<%= it.meta.name %>** — <%= it.text("overview.oneLiner") %>
+
+<%= it.text("overview.what") %>
+
+## Why（なぜ作るのか）
+
+<%= it.text("why.motivation") %>
+
+### 解決する課題
+
+<% if (it.items("why.problems").length > 0) { %>
+<% it.items("why.problems").forEach(function (p) { %>
+- <%= p %>
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>
+
+### 成功の基準
+
+<% if (it.items("why.successCriteria").length > 0) { %>
+<% it.items("why.successCriteria").forEach(function (c) { %>
+- <%= c %>
+<% }) %>
+<% } else { %>
+（未回答）何をもって成功とするかが決まっていません。
+<% } %>
+
+## What（何を作るのか）
+
+<%= it.text("what.capabilities") %>
+
+### 必須機能
+
+<% if (it.items("what.mustHave").length > 0) { %>
+<% it.items("what.mustHave").forEach(function (m) { %>
+- <%= m %>
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>
+
+### 将来的に追加したい機能
+
+<% if (it.items("what.niceToHave").length > 0) { %>
+<% it.items("what.niceToHave").forEach(function (n) { %>
+- <%= n %>
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>
+
+## How（どのように作るのか）
+
+| 領域 | 採用 | 決め方 |
+|---|---|---|
+<% it.techChoices.forEach(function (c) { %>
+| <%= c.label %> | <%= c.value %> | <%= c.sourceLabel %> |
+<% }) %>
+
+詳細は [architecture.md](architecture.md) を参照してください。
+
+## スコープ
+
+- **媒体**: <%= it.text("medium.types") %>
+- **利用形態**: <%= it.text("users.usageMode") %>
+- **想定利用人数**: <%= it.text("users.expectedUserCount") %>
+
+## MVP の定義
+
+<% if (it.mvpFeatures.length > 0) { %>
+最初のリリースには次の <%= it.mvpFeatures.length %> 機能を含めます。
+
+| ID | 機能 | 優先度 |
+|---|---|---|
+<% it.mvpFeatures.forEach(function (f) { %>
+| <%= f.id %> | <%= f.name %> | <%= f.priorityLabel %> |
+<% }) %>
+<% } else { %>
+**（未回答）MVP に含める機能が決まっていません。** 最低1つは決めてください。
+<% } %>
+
+### MVP に含めないもの
+
+<% var later = it.features.filter(function (f) { return !f.isMvp; }); %>
+<% if (later.length > 0) { %>
+<% later.forEach(function (f) { %>
+- <%= f.name %>（優先度: <%= f.priorityLabel %>）
+<% }) %>
+<% } else { %>
+なし（登録された機能はすべて MVP に含まれます）
+<% } %>
+
+## 未決事項
+
+<% if (it.openIssues.length > 0) { %>
+以下は回答時に保留された項目です。開発着手前に決定してください。
+
+| 分類 | 内容 | 保留理由 |
+|---|---|---|
+<% it.openIssues.forEach(function (issue) { %>
+| <%= issue.category %> | <%= issue.question %> | <%= issue.reason %> |
+<% }) %>
+<% } else { %>
+保留された項目はありません。
+<% } %>

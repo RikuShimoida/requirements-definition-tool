@@ -1,0 +1,72 @@
+# プロダクト概要
+
+> 生成日時: <%= it.meta.generatedAt %> / ツール: v<%= it.meta.toolVersion %>
+
+## 背景
+
+<%= it.text("why.motivation") %>
+
+### 現在どのように解決されているか
+
+<% if (it.items("why.currentSolutions").length > 0) { %>
+<% it.items("why.currentSolutions").forEach(function (s) { %>
+- <%= s %>
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>
+
+### 既存の方法の問題
+
+<% if (it.items("why.problemsWithCurrent").length > 0) { %>
+<% it.items("why.problemsWithCurrent").forEach(function (p) { %>
+- <%= p %>
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>
+
+## 課題
+
+<% if (it.items("why.problems").length > 0) { %>
+<% it.items("why.problems").forEach(function (p) { %>
+- <%= p %>
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>
+
+## ターゲットユーザー
+
+**メインユーザー**: <%= it.text("users.primaryUser") %>
+
+<% if (it.items("users.targets").length > 0) { %>
+| 利用者 |
+|---|
+<% it.items("users.targets").forEach(function (t) { %>
+| <%= t %> |
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>
+
+| 項目 | 内容 |
+|---|---|
+| IT リテラシー | <%= it.text("users.itLiteracy") %> |
+| 利用形態 | <%= it.text("users.usageMode") %> |
+| 想定利用人数 | <%= it.text("users.expectedUserCount") %> |
+| 管理者の要否 | <%= it.text("users.needsAdmin") %> |
+
+## プロダクトの価値
+
+<%= it.text("what.capabilities") %>
+
+### 成功の基準
+
+<% if (it.items("why.successCriteria").length > 0) { %>
+<% it.items("why.successCriteria").forEach(function (c) { %>
+- <%= c %>
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>

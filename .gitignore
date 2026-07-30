@@ -1,0 +1,27 @@
+# 依存
+node_modules/
+
+# ビルド成果物
+dist/
+*.tsbuildinfo
+
+# シークレット（NF-S2: 常に除外する）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# テスト・カバレッジ
+coverage/
+
+# OS / エディタ
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# ログ
+*.log
+npm-debug.log*

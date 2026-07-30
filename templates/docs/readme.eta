@@ -1,0 +1,65 @@
+# <%= it.meta.name %>
+
+<%= it.text("overview.oneLiner") %>
+
+> このドキュメントは requirements-definition-tool により生成されました。
+> 生成日時: <%= it.meta.generatedAt %> / ツール: v<%= it.meta.toolVersion %>
+
+## 概要
+
+<%= it.text("overview.what") %>
+
+## 解決する課題
+
+<%= it.text("why.motivation") %>
+
+<% if (it.items("why.problems").length > 0) { %>
+<% it.items("why.problems").forEach(function (problem) { %>
+- <%= problem %>
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>
+
+## 主な機能
+
+<% if (it.mvpFeatures.length > 0) { %>
+| 機能 | 目的 |
+|---|---|
+<% it.mvpFeatures.forEach(function (feature) { %>
+| <%= feature.name %> | <%= feature.purpose %> |
+<% }) %>
+<% } else { %>
+（未回答）まだ機能が登録されていません。
+<% } %>
+
+## 技術スタック
+
+<% var decided = it.techChoices.filter(function (c) { return c.source !== "undecided" && c.value !== "（未回答）"; }); %>
+<% if (decided.length > 0) { %>
+| 領域 | 採用 |
+|---|---|
+<% decided.forEach(function (choice) { %>
+| <%= choice.label %> | <%= choice.value %> |
+<% }) %>
+<% } else { %>
+（未回答）技術はまだ決まっていません。
+<% } %>
+
+## セットアップ
+
+```bash
+# 依存関係のインストール（技術スタックが決まったら書き換えてください）
+```
+
+## ドキュメント
+
+- [要件定義サマリー](docs/requirements.md)
+- [プロダクト概要](docs/product-overview.md)
+- [機能要件](docs/functional-requirements.md)
+- [非機能要件](docs/non-functional-requirements.md)
+- [画面設計](docs/screen-design.md)
+- [データモデル](docs/data-model.md)
+- [アーキテクチャ](docs/architecture.md)
+- [デプロイ](docs/deployment.md)
+- [開発計画](docs/development-plan.md)

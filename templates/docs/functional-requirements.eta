@@ -1,0 +1,52 @@
+# 機能要件
+
+> 生成日時: <%= it.meta.generatedAt %> / ツール: v<%= it.meta.toolVersion %>
+
+<% if (it.features.length === 0) { %>
+**（未回答）機能が1つも登録されていません。** `rdt continue` で機能を登録してください。
+<% } else { %>
+## 機能一覧
+
+| ID | 機能名 | 優先度 | MVP | 依存 |
+|---|---|:---:|:---:|---|
+<% it.features.forEach(function (f) { %>
+| <%= f.id %> | <%= f.name %> | <%= f.priorityLabel %> | <%= f.isMvp ? "✅" : "—" %> | <%= f.dependsOn.length > 0 ? f.dependsOn.join(", ") : "—" %> |
+<% }) %>
+
+## 機能別詳細
+
+<% it.features.forEach(function (f) { %>
+### <%= f.id %> <%= f.name %>
+
+**目的**: <%= f.purpose %>
+**利用者**: <%= f.actors.length > 0 ? f.actors.join("、") : "（未回答）" %>
+**優先度**: <%= f.priorityLabel %> / **MVP**: <%= f.isMvp ? "含める" : "含めない" %>
+
+| 項目 | 内容 |
+|---|---|
+| 入力 | <%= f.input %> |
+| 処理 | <%= f.process %> |
+| 出力 | <%= f.output %> |
+
+**正常系**: <%= f.happyPath %>
+
+**異常系**:
+<% if (f.errorCases.length > 0) { %>
+<% f.errorCases.forEach(function (e) { %>
+- <%= e %>
+<% }) %>
+<% } else { %>
+- （未回答）
+<% } %>
+
+**受け入れ条件**:
+<% if (f.acceptance.length > 0) { %>
+<% f.acceptance.forEach(function (a) { %>
+- [ ] <%= a %>
+<% }) %>
+<% } else { %>
+- [ ] （未回答）受け入れ条件が決まっていません。
+<% } %>
+
+<% }) %>
+<% } %>

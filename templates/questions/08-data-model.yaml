@@ -1,0 +1,51 @@
+# データモデリングカテゴリ
+# 「情報を保存する」と答えた場合のみ出題する。
+id: data
+version: 1
+order: 8
+title: データモデリング
+description: 保存するデータ（エンティティ）と、その項目・関係を整理します。ER図の元になります。
+
+questions:
+  - id: data.entities
+    type: repeat
+    label: 保存するデータ（エンティティ）を登録してください
+    itemLabel: エンティティ
+    help: 「ユーザー」「投稿」のような、保存する“もの”の単位です。
+    min: 1
+    max: 40
+    profiles: [standard, full]
+    mapsTo: entities
+    when:
+      question: what.storesData
+      equals: true
+    fields:
+      - id: name
+        type: text
+        label: エンティティ名
+        required: true
+        allowSkip: false
+        example: ユーザー / 投稿
+      - id: description
+        type: text
+        label: 何を表しますか？
+      - id: attributes
+        type: list
+        label: 属性（項目）を1行ずつ
+        help: "「項目名: 型, 必須, 一意」の形式が目安。分かる範囲で構いません。"
+        example: "email: 文字列, 必須, 一意"
+      - id: relations
+        type: list
+        label: 他のエンティティとの関係
+        help: 「1件のユーザーは複数の投稿を持つ」のような関係を1行ずつ。
+        example: 1人のユーザーは複数の投稿を持つ
+      - id: hasHistory
+        type: confirm
+        label: 変更履歴を残す必要がありますか？
+      - id: softDelete
+        type: confirm
+        label: 論理削除（削除フラグ）が必要ですか？
+      - id: containsPii
+        type: confirm
+        label: 個人情報や機密情報を含みますか？
+        help: 「はい」の場合、非機能要件でセキュリティを確認します。

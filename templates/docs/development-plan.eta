@@ -1,0 +1,78 @@
+# 開発計画
+
+> 生成日時: <%= it.meta.generatedAt %> / ツール: v<%= it.meta.toolVersion %>
+
+## MVP の開発順序
+
+<% if (it.mvpFeatures.length === 0) { %>
+**（未回答）MVP に含める機能が決まっていません。**
+<% } else { %>
+依存関係のない機能から着手します。
+
+<% var done = []; var remaining = it.mvpFeatures.slice(); var step = 1; %>
+<% while (remaining.length > 0) { %>
+<% var ready = remaining.filter(function (f) { return f.dependsOn.every(function (d) { return done.indexOf(d) >= 0; }); }); %>
+<% if (ready.length === 0) { ready = remaining.slice(); } %>
+### ステップ <%= step %>
+
+<% ready.forEach(function (f) { %>
+- **<%= f.id %> <%= f.name %>**（優先度: <%= f.priorityLabel %>）<%= f.dependsOn.length > 0 ? " ← 依存: " + f.dependsOn.join(", ") : "" %>
+<% }) %>
+
+<% ready.forEach(function (f) { done.push(f.name); }); %>
+<% remaining = remaining.filter(function (f) { return ready.indexOf(f) < 0; }); %>
+<% step = step + 1; %>
+<% } %>
+<% } %>
+
+## タスク一覧
+
+<% if (it.features.length === 0) { %>
+（未回答）機能が登録されていないためタスクを導出できません。
+<% } else { %>
+機能要件から導出したタスクです。
+
+| ID | タスク | 優先度 | MVP |
+|---|---|---|:---:|
+<% it.features.forEach(function (f) { %>
+| <%= f.id %> | <%= f.name %> を実装する | <%= f.priorityLabel %> | <%= f.isMvp ? "✅" : "—" %> |
+<% }) %>
+<% } %>
+
+## マイルストーン
+
+<% if (it.items("dev.milestones").length > 0) { %>
+<% it.items("dev.milestones").forEach(function (m) { %>
+- <%= m %>
+<% }) %>
+<% } else { %>
+（未回答）マイルストーンが決まっていません。
+<% } %>
+
+## 今後の拡張
+
+<% if (it.items("dev.futureWork").length > 0) { %>
+<% it.items("dev.futureWork").forEach(function (w) { %>
+- <%= w %>
+<% }) %>
+<% } else if (it.items("what.niceToHave").length > 0) { %>
+<% it.items("what.niceToHave").forEach(function (w) { %>
+- <%= w %>
+<% }) %>
+<% } else { %>
+（未回答）
+<% } %>
+
+## 未決事項
+
+<% if (it.openIssues.length > 0) { %>
+着手前に決めるべき項目です。
+
+| 分類 | 内容 | 保留理由 |
+|---|---|---|
+<% it.openIssues.forEach(function (i) { %>
+| <%= i.category %> | <%= i.question %> | <%= i.reason %> |
+<% }) %>
+<% } else { %>
+保留された項目はありません。
+<% } %>

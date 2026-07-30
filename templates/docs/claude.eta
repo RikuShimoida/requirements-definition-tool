@@ -1,0 +1,94 @@
+# CLAUDE.md — <%= it.meta.name %>
+
+Claude Code がこのリポジトリで作業するときに読むドキュメント。
+
+> 生成日時: <%= it.meta.generatedAt %> / ツール: requirements-definition-tool v<%= it.meta.toolVersion %>
+> このファイルは生成物です。プロジェクトの実態に合わせて随時更新してください。
+
+## 1. プロジェクトの目的
+
+<%= it.text("overview.oneLiner") %>
+
+<%= it.text("overview.what") %>
+
+**解決する課題**: <%= it.text("why.motivation") %>
+
+作業を始める前に読むこと:
+
+| ドキュメント | 内容 |
+|---|---|
+| [docs/requirements.md](docs/requirements.md) | 要件定義サマリー・スコープ・MVP の定義・未決事項 |
+| [docs/functional-requirements.md](docs/functional-requirements.md) | 機能一覧・受け入れ条件 |
+| [docs/architecture.md](docs/architecture.md) | 技術スタックと選定理由・システム構成 |
+| [docs/data-model.md](docs/data-model.md) | エンティティ・ER 図 |
+
+## 2. ディレクトリ構成
+
+```
+.
+├── README.md
+├── CLAUDE.md
+└── docs/            要件定義ドキュメント
+```
+
+> 実装を始めたら、実際の構成に書き換えてください。
+
+## 3. 使用技術
+
+| 領域 | 採用 |
+|---|---|
+<% it.techChoices.forEach(function (c) { %>
+| <%= c.label %> | <%= c.value %> |
+<% }) %>
+
+<% var recommended = it.techChoices.filter(function (c) { return c.source === "recommended"; }); %>
+<% if (recommended.length > 0) { %>
+> 次の項目はツールが提案したものです。採用理由は
+> [docs/architecture.md](docs/architecture.md) に記載しています。
+<% recommended.forEach(function (c) { %>
+> - <%= c.label %>: <%= c.value %>
+<% }) %>
+<% } %>
+
+## 4. 実行コマンド
+
+```bash
+# 技術スタックが決まったら記入してください
+```
+
+## 5. コーディング規約
+
+- （未記入）Lint / Format の設定を決めたらここに書いてください。
+- コメントは「何をしているか」ではなく「なぜそうしたか」を書く。
+
+## 6. テスト方針
+
+**テスト方針**: <%= it.text("how.testing") %>
+
+- 重要な経路を確実に押さえる。カバレッジ率を目標にしない。
+- 検証ルールは「発火する入力」と「発火しない入力」の両方をテストする。
+
+## 7. セキュリティ上の注意
+
+<% if (it.entities.filter(function (e) { return e.containsPii; }).length > 0) { %>
+> **このプロダクトは個人情報を扱います。** 取り扱いには特に注意してください。
+<% } %>
+
+- API キー・トークンをコードや設定ファイルに書かない。環境変数で渡す。
+- `.env` を `.gitignore` から外さない。
+- 破壊的な操作は、実行内容を提示して確認を取ってから行う。
+
+## 8. Claude Code が作業するときの注意事項
+
+1. **MVP のスコープを守る。** MVP に含まれる機能は
+   [docs/requirements.md](docs/requirements.md) に一覧がある。先回りして作らない。
+2. **未決事項を勝手に確定しない。** 判断が必要なら聞く。仮定を置くなら「仮定」と明記する。
+<% if (it.openIssues.length > 0) { %>
+   現在の未決事項:
+<% it.openIssues.forEach(function (i) { %>
+   - <%= i.question %>（<%= i.reason %>）
+<% }) %>
+<% } %>
+3. **既存ファイルは必ず読んでから変更する。**
+4. **エラー・未完了・スキップした項目を隠さず報告する。**
+5. 実行したコマンドと結果を報告する。

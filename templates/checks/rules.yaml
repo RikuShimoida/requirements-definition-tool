@@ -1,0 +1,95 @@
+# 不足・矛盾の検出ルール
+#
+# when が真になったら「問題あり」として指摘する。
+# コレクションは repeat 質問の ID で指す（例: functional.features）。
+# スキーマ: packages/core/src/schema/check.ts
+version: 1
+
+rules:
+  - id: mvp-has-features
+    severity: error
+    message: MVP に含める機能が1つもありません。
+    hint: 「この機能がなければ成立しない」ものを最低1つ、MVP に含めてください。
+    relatedQuestions: [functional.features]
+    when:
+      countWhere:
+        collection: functional.features
+        field: isMvp
+        equals: true
+        lte: 0
+
+  - id: high-priority-not-in-mvp
+    severity: warn
+    message: 優先度が「高（必須）」なのに MVP 対象外の機能があります。
+    hint: 意図的なら問題ありません。そうでなければ優先度か MVP 判定を見直してください。
+    relatedQuestions: [functional.features]
+    when:
+      existsWhere:
+        collection: functional.features
+        allOf:
+          - { field: priority, equals: P0 }
+          - { field: isMvp, equals: false }
+
+  - id: mvp-depends-on-non-mvp
+    severity: error
+    message: MVP 対象の機能が、MVP 対象外の機能に依存しています。
+    hint: 依存先も MVP に含めるか、依存関係を見直してください。このままでは MVP が成立しません。
+    relatedQuestions: [functional.features]
+    when:
+      dependencyViolation:
+        collection: functional.features
+        flag: isMvp
+        deps: dependsOn
+        keyField: name
+
+  - id: ui-without-screens
+    severity: error
+    message: 画面のある媒体を選んでいますが、画面が1つも登録されていません。
+    hint: Web・モバイル・デスクトップを選んだ場合は、主要な画面を登録してください。
+    relatedQuestions: [screens.list]
+    when:
+      allOf:
+        - { question: medium.types, includesAny: [web, mobile, desktop] }
+        - countWhere: { collection: screens.list, lte: 0 }
+
+  - id: storage-without-entities
+    severity: warn
+    message: 保存する情報があると回答していますが、エンティティが登録されていません。
+    hint: 保存する「もの」の単位（ユーザー・投稿など）を登録すると ER 図を生成できます。
+    relatedQuestions: [data.entities]
+    when:
+      allOf:
+        - { question: what.storesData, equals: true }
+        - countWhere: { collection: data.entities, lte: 0 }
+
+  - id: auth-required-but-undecided
+    severity: warn
+    message: ログインが必要とのことですが、認証方式が決まっていません。
+    hint: 決められない場合は「おすすめしてほしい」を選ぶと候補を提案します。
+    relatedQuestions: [how.auth]
+    when:
+      allOf:
+        - { question: what.needsAuth, equals: true }
+        - { question: how.auth, isEmpty: true }
+
+  - id: pii-without-security
+    severity: error
+    message: 個人情報を扱うエンティティがありますが、セキュリティ要件が未回答です。
+    hint: 個人情報を扱う場合、最低限の取り扱い方針を書き残してください。
+    relatedQuestions: [nfr.security]
+    when:
+      allOf:
+        - existsWhere:
+            collection: data.entities
+            allOf:
+              - { field: containsPii, equals: true }
+        - { question: nfr.security, isEmpty: true }
+
+  - id: no-success-criteria
+    severity: info
+    message: 成功基準が書かれていません。
+    hint: 「何をもって成功とするか」を決めておくと、後から判断がぶれません。
+    relatedQuestions: [why.successCriteria]
+    when:
+      question: why.successCriteria
+      isEmpty: true

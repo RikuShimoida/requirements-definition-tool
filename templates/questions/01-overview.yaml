@@ -1,0 +1,56 @@
+# 概要カテゴリ
+#
+# このファイルはソースコードではなくデータ。質問を追加・変更するときは
+# ここを編集するだけでよく、TypeScript を書き換える必要はない。
+# スキーマ: packages/core/src/schema/question.ts
+id: overview
+version: 1
+order: 1
+title: 概要
+description: |
+  まず、作りたいものの輪郭をつかみます。
+  この段階では曖昧なままで構いません。決まっていないことは「決まっていない」と答えてください。
+
+questions:
+  - id: overview.what
+    type: longtext
+    label: 何を作りたいですか？
+    help: 思いついたままで構いません。あとから何度でも直せます。
+    example: チームの日報を集めて、週次のサマリーを自動で作るツール
+    required: true
+    multiline: true
+    profiles: [quick, standard, full]
+    mapsTo: overview.what
+    validate:
+      minLength: 10
+      maxLength: 2000
+
+  - id: overview.oneLiner
+    type: text
+    label: 一言で説明すると、どのようなサービス・ツールですか？
+    help: README の1行目に置ける短さを目安にしてください。
+    example: 日報から週次サマリーを自動生成する CLI ツール
+    required: true
+    profiles: [quick, standard, full]
+    mapsTo: overview.oneLiner
+    validate:
+      minLength: 5
+      maxLength: 120
+
+  - id: overview.decided
+    type: list
+    label: 現時点で決まっていることは何ですか？
+    help: 1行に1つずつ書いてください。何もなければ空のままで構いません。
+    example: 社内利用に限定する
+    profiles: [quick, standard, full]
+    mapsTo: overview.decided
+
+  - id: overview.undecided
+    type: list
+    label: 現時点で決まっていないことは何ですか？
+    help: |
+      ここに書いたものは、生成される要件定義書の「未決事項」にそのまま載ります。
+      決め忘れを防ぐためのものなので、遠慮なく書いてください。
+    example: 課金するかどうか
+    profiles: [quick, standard, full]
+    mapsTo: overview.undecided

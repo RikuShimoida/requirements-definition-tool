@@ -1,0 +1,165 @@
+# How カテゴリ（技術選定）
+# 技術知識が無くても答えられるよう、多くの質問に「未定」「おすすめしてほしい」を用意する。
+# 「おすすめしてほしい」を選ぶと、P5 の推奨エンジンが候補を提示する。
+id: how
+version: 1
+order: 9
+title: How（どのように作るのか）
+description: |
+  技術の選び方を決めます。分からない項目は「未定」や「おすすめしてほしい」を選んで構いません。
+  「おすすめしてほしい」を選ぶと、規模や予算をもとに候補を提案します。
+
+questions:
+  - id: how.language
+    type: select
+    label: 希望するプログラミング言語は？
+    allowUndecided: true
+    allowRecommend: true
+    profiles: [standard, full]
+    mapsTo: how.language
+    choices:
+      - { value: typescript, label: TypeScript / JavaScript }
+      - { value: python, label: Python }
+      - { value: go, label: Go }
+      - { value: rust, label: Rust }
+      - { value: java, label: Java / Kotlin }
+      - { value: php, label: PHP }
+
+  - id: how.frontend
+    type: select
+    label: フロントエンドの技術は？
+    allowUndecided: true
+    allowRecommend: true
+    profiles: [standard, full]
+    mapsTo: how.frontend
+    when:
+      question: medium.types
+      includesAny: [web, mobile, desktop]
+    choices:
+      - { value: react, label: React / Next.js }
+      - { value: vue, label: Vue / Nuxt }
+      - { value: svelte, label: Svelte }
+      - { value: none, label: フロントエンドは無い }
+
+  - id: how.backend
+    type: select
+    label: バックエンドの技術は？
+    allowUndecided: true
+    allowRecommend: true
+    profiles: [standard, full]
+    mapsTo: how.backend
+    choices:
+      - { value: node, label: Node.js }
+      - { value: python, label: Python（FastAPI / Django） }
+      - { value: go, label: Go }
+      - { value: none, label: バックエンドは無い }
+
+  - id: how.database
+    type: select
+    label: データベースは？
+    allowUndecided: true
+    allowRecommend: true
+    profiles: [standard, full]
+    mapsTo: how.database
+    when:
+      question: what.storesData
+      equals: true
+    choices:
+      - { value: sqlite, label: SQLite（軽量・単独利用向け） }
+      - { value: postgres, label: PostgreSQL }
+      - { value: mysql, label: MySQL }
+      - { value: mongodb, label: MongoDB }
+      - { value: file, label: ファイル保存で十分 }
+
+  - id: how.auth
+    type: select
+    label: 認証方式は？
+    help: ログインの仕組みです。
+    allowUndecided: true
+    allowRecommend: true
+    profiles: [standard, full]
+    mapsTo: how.auth
+    when:
+      question: what.needsAuth
+      equals: true
+    choices:
+      - { value: password, label: メール + パスワード }
+      - { value: oauth, label: 外部ログイン（Google / GitHub など） }
+      - { value: managed, label: 認証サービス（Auth0 / Clerk など） }
+
+  - id: how.infra
+    type: select
+    label: インフラ（どこで動かすか）は？
+    allowUndecided: true
+    allowRecommend: true
+    profiles: [standard, full]
+    mapsTo: how.infra
+    choices:
+      - { value: serverless, label: サーバーレス（Vercel / Cloud Run など） }
+      - { value: vps, label: VPS / 仮想サーバ }
+      - { value: container, label: コンテナ（Kubernetes など） }
+      - { value: local, label: ローカルで動けばよい }
+
+  - id: how.deployTarget
+    type: select
+    label: デプロイ先は？
+    allowUndecided: true
+    allowRecommend: true
+    profiles: [standard, full]
+    mapsTo: how.deployTarget
+    choices:
+      - { value: vercel, label: Vercel }
+      - { value: cloudflare, label: Cloudflare }
+      - { value: aws, label: AWS }
+      - { value: gcp, label: Google Cloud }
+      - { value: npm, label: npm で配布（CLI / ライブラリ） }
+
+  - id: how.externalApis
+    type: list
+    label: 利用する外部 API はありますか？
+    help: 使う予定の API を1行ずつ。無ければ空欄で保留してください。
+    profiles: [standard, full]
+    mapsTo: how.externalApis
+
+  - id: how.testing
+    type: select
+    label: テストはどうしますか？
+    allowUndecided: true
+    allowRecommend: true
+    profiles: [full]
+    mapsTo: how.testing
+    choices:
+      - { value: unit, label: 単体テスト中心 }
+      - { value: e2e, label: E2E も含める }
+      - { value: minimal, label: 最小限でよい }
+
+  - id: how.cicd
+    type: select
+    label: CI/CD は使いますか？
+    allowUndecided: true
+    allowRecommend: true
+    profiles: [full]
+    mapsTo: how.cicd
+    choices:
+      - { value: gha, label: GitHub Actions }
+      - { value: other, label: その他 }
+      - { value: none, label: 使わない }
+
+  - id: how.budget
+    type: select
+    label: 想定予算は？
+    help: 技術の推奨に使います。
+    profiles: [standard, full]
+    mapsTo: how.budget
+    choices:
+      - { value: none, label: 無料の範囲で }
+      - { value: low, label: 低（月数千円まで） }
+      - { value: mid, label: 中（月数万円まで） }
+      - { value: high, label: 高（潤沢） }
+
+  - id: how.opsTeam
+    type: text
+    label: 運用体制は？（誰が運用しますか）
+    help: 例）自分1人 / 少人数チーム。
+    profiles: [full]
+    mapsTo: how.opsTeam
